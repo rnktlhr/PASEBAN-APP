@@ -2,19 +2,19 @@
 
 namespace App\Imports;
 
-use App\Models\KegiatanStatistik;
 use App\Models\Dinas;
+use App\Models\KegiatanStatistik;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithStartRow;
 
 class KegiatanStatistikImport implements ToCollection, WithStartRow
 {
-    protected $tahun;
+    protected int $tahun;
 
     public function __construct($tahun = null)
     {
-        $this->tahun = $tahun ?? date('Y');
+        $this->tahun = (int) ($tahun ?? date('Y'));
     }
 
     public function startRow(): int
@@ -25,45 +25,107 @@ class KegiatanStatistikImport implements ToCollection, WithStartRow
     public function collection(Collection $rows)
     {
         foreach ($rows as $row) {
-            // Check if column 2 (Judul Kegiatan) is filled
-            if (!isset($row[2]) || trim($row[2]) === '') {
+            $cells = collect($row)->map(fn ($v) => trim((string) $v))->all();
+
+            if (empty(array_filter($cells, fn ($v) => $v !== ''))) {
                 continue;
             }
 
-            $namaKegiatan = trim($row[2]);
-            $namaDinas = trim($row[5] ?? '');
-            $caraPengumpulan = trim($row[6] ?? '');
+            [$dinasIdentifier, $fallbackDinasName, $namaKegiatan, $caraPengumpulan, $tahunRow] = $this->parseRow($cells);
 
-            // Determine jenis
-            $jenis = 'survei'; // default
-            if ($caraPengumpulan == '1' || stripos($caraPengumpulan, 'lengkap') !== false) {
-                $jenis = 'pendataan_lengkap';
-            } elseif ($caraPengumpulan == '3' || stripos($caraPengumpulan, 'kompilasi') !== false || stripos($caraPengumpulan, 'kompromin') !== false) {
-                $jenis = 'kompromin';
-            } else {
-                $jenis = 'survei';
+            if ($namaKegiatan === '') {
+                continue;
             }
 
-            // Find Dinas
-            $dinas = null;
-            if ($namaDinas) {
-                $dinas = Dinas::where('nama', $namaDinas)->first();
-                if (!$dinas) {
-                    $dinas = Dinas::where('nama', 'like', '%' . $namaDinas . '%')->first();
-                }
+            $jenis = $this->resolveJenis($caraPengumpulan);
+            $tahun = is_numeric($tahunRow) && (int) $tahunRow >= 2000 ? (int) $tahunRow : $this->tahun;
+
+            $dinas = $this->resolveDinas($dinasIdentifier, $fallbackDinasName);
+
+            if (! $dinas) {
+                continue;
             }
-            
-            // If dinas is not found, we use a fallback or skip. We will fallback to 1 (usually default or Dinas Sosial in seeder) to ensure data is saved,
-            // or we could throw an exception. We'll fallback to 1 to allow the user to see the data and edit it later.
-            $dinasId = $dinas ? $dinas->id : 1;
 
             KegiatanStatistik::updateOrCreate([
+                'id_dinas' => $dinas->id,
                 'nama' => $namaKegiatan,
-                'tahun' => $this->tahun,
+                'tahun' => $tahun,
             ], [
-                'id_dinas' => $dinasId,
                 'jenis' => $jenis,
             ]);
         }
+    }
+
+    /**
+     * Mendukung:
+     * 1. Template 5 kolom: kode_instansi, nama_dinas, nama, jenis, tahun
+     * 2. Template 4 kolom: kode_instansi/nama_dinas, nama, jenis, tahun
+     * 3. Spreadsheet lengkap (7+ kolom): [2]=nama_kegiatan, [5]=nama_dinas/kode_instansi, [6]=cara_pengumpulan
+     *
+     * @return array{0: string, 1: string, 2: string, 3: string, 4: string}
+     */
+    protected function parseRow(array $cells): array
+    {
+        $col0 = $cells[0] ?? '';
+        $col1 = $cells[1] ?? '';
+        $col2 = $cells[2] ?? '';
+        $col3 = $cells[3] ?? '';
+        $col4 = $cells[4] ?? '';
+        $col5 = $cells[5] ?? '';
+        $col6 = $cells[6] ?? '';
+
+        // Format spreadsheet lengkap (7+ kolom di mana kolom ke-6 [index 5] berisi nama/kode dinas)
+        if ($col5 !== '' && count($cells) >= 6) {
+            return [$col5, '', $col2, $col6, ''];
+        }
+
+        // Format template 5 kolom: kode_instansi, nama_dinas, nama, jenis, tahun
+        if ($col4 !== '' || in_array(strtolower($col3), ['survei', 'pendataan_lengkap', 'kompromin'], true)) {
+            return [$col0, $col1, $col2, $col3, $col4];
+        }
+
+        // Format template 4 kolom: kode_instansi/nama_dinas, nama, jenis, tahun
+        return [$col0, '', $col1, $col2, $col3];
+    }
+
+    protected function resolveJenis(string $caraPengumpulan): string
+    {
+        $raw = strtolower(trim($caraPengumpulan));
+
+        if ($raw === '1' || $raw === 'pendataan_lengkap' || str_contains($raw, 'lengkap')) {
+            return 'pendataan_lengkap';
+        }
+
+        if ($raw === '3' || $raw === 'kompromin' || str_contains($raw, 'kompilasi') || str_contains($raw, 'kompromin')) {
+            return 'kompromin';
+        }
+
+        return 'survei';
+    }
+
+    protected function resolveDinas(string $primaryIdentifier, string $fallbackName = ''): ?Dinas
+    {
+        $user = auth()->user();
+        if ($user && $user->isDinas() && $user->id_dinas) {
+            return Dinas::find($user->id_dinas);
+        }
+
+        return $this->findDinasByCodeOrName($primaryIdentifier)
+            ?? $this->findDinasByCodeOrName($fallbackName);
+    }
+
+    protected function findDinasByCodeOrName(string $identifier): ?Dinas
+    {
+        $identifier = trim($identifier);
+        if ($identifier === '') {
+            return null;
+        }
+
+        return Dinas::where('instansi_code', $identifier)->first()
+            ?? Dinas::whereRaw('LOWER(nama) = ?', [strtolower($identifier)])->first()
+            ?? Dinas::whereRaw('LOWER(singkatan) = ?', [strtolower($identifier)])->first()
+            ?? (! is_numeric($identifier)
+                ? Dinas::where('nama', 'like', '%' . $identifier . '%')->first()
+                : null);
     }
 }

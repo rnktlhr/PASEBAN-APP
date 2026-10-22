@@ -20,8 +20,9 @@ class StatsOverviewWidget extends BaseWidget
         $totalKegiatan = KegiatanStatistik::where('tahun', $tahun)->count();
         $romantikDisetujui = Romantik::where('tahun', $tahun)->where('status_bps', StatusBps::DISETUJUI)->count();
         $metadataSelesai = Metadata::where('tahun', $tahun)->where('status_bps', StatusBps::DISETUJUI)->count();
-        $aliranTayang = 0;
-        $aliranTotal = 0;
+        $aliranSummary = app(\App\Services\PublicDataService::class)->getAliranDataSummary($tahun);
+        $aliranTayang = $aliranSummary['sudahTayang'] ?? 0;
+        $aliranTotal = $aliranSummary['totalData'] ?? 0;
         $monevTepat = Monev::where('tahun', $tahun)->where('status', StatusMonev::TEPAT_WAKTU)->count();
         $monevTerlambat = Monev::where('tahun', $tahun)->where('status', StatusMonev::TERLAMBAT)->count();
 

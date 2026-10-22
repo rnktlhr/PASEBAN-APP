@@ -62,7 +62,9 @@ class PublicAliranDataTable extends Component
         // Ambil daftar instansi dari API Sedata Sebantul
         $dinasListOptions = Cache::remember('api_instansi_list', 3600, function () {
             try {
-                $response = Http::withoutVerifying()->timeout(10)->get(config('services.bantul.api_url') . '/instansi');
+                $response = Http::withOptions(['verify' => (bool) config('services.bantul.verify_ssl', true)])
+                    ->timeout(10)
+                    ->get(config('services.bantul.api_url') . '/instansi');
                 if ($response->successful()) {
                     $options = collect($response->json('data.result'))
                         ->pluck('instansi_name', 'instansi_cd')

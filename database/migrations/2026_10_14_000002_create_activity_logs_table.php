@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('activity_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('id_user')->nullable()->constrained('users')->nullOnDelete();
             $table->string('action', 30)->index();          // created, updated, deleted, login, logout, login_failed
             $table->string('subject_type')->nullable();
             $table->unsignedBigInteger('subject_id')->nullable();

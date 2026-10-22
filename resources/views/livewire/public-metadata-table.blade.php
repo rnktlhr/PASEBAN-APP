@@ -78,7 +78,7 @@
                     @forelse($metadata as $item)
                         <tr style="border-bottom: 1px solid var(--line);">
                             <td style="padding: 16px; font-weight: 500; color: var(--ink);">
-                                {{ $item->kegiatanStatistik->dinas->singkatan ?? '-' }}
+                                {{ $item->kegiatanStatistik->dinas->nama ?? '-' }}
                             </td>
                             <td style="padding: 16px; font-weight: 500; color: var(--ink);">
                                 {{ $item->kegiatanStatistik->nama }}
@@ -127,7 +127,7 @@
                     <div>
                         <div
                             style="font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center;">
-                            <span>{{ $item->kegiatanStatistik->dinas->singkatan ?? '-' }}</span>
+                            <span>{{ $item->kegiatanStatistik->dinas->nama ?? '-' }}</span>
                             <span
                                 style="display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; background: var(--navy-50); color: var(--navy);">
                                 {{ $item->jenis instanceof \App\Enums\JenisMetadata ? $item->jenis->label() : ucfirst($item->jenis) }}

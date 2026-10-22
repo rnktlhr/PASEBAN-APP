@@ -19,10 +19,35 @@ class HomeController extends Controller
     ) {
     }
 
-    public function kegiatanPendampingan()
+    public function kegiatanPendampingan(Request $request)
     {
-        $kegiatanPendampingan = KegiatanPendampingan::latest('tanggal')->paginate(9);
-        return view('kegiatan-pendampingan', compact('kegiatanPendampingan'));
+        $request->validate([
+            'tahun' => $this->yearRule(),
+        ]);
+
+        $tahun = $request->filled('tahun') ? (int) $request->query('tahun') : null;
+
+        $availableYears = KegiatanPendampingan::query()
+            ->whereNotNull('tanggal')
+            ->selectRaw('YEAR(tanggal) as year')
+            ->distinct()
+            ->orderByDesc('year')
+            ->pluck('year')
+            ->filter()
+            ->map(fn ($y) => (int) $y)
+            ->values();
+
+        if ($availableYears->isEmpty()) {
+            $availableYears = collect([(int) date('Y')]);
+        }
+
+        $kegiatanPendampingan = KegiatanPendampingan::query()
+            ->when($tahun, fn ($query) => $query->whereYear('tanggal', $tahun))
+            ->latest('tanggal')
+            ->paginate(9)
+            ->withQueryString();
+
+        return view('kegiatan-pendampingan', compact('kegiatanPendampingan', 'tahun', 'availableYears'));
     }
 
     public function loginRedirect()
@@ -43,10 +68,18 @@ class HomeController extends Controller
         return $request->user();
     }
 
+    protected function yearRule(): string
+    {
+        $min = (int) config('paseban.min_year', 2020);
+        $max = (int) config('paseban.max_year', 2099);
+
+        return "nullable|integer|min:{$min}|max:{$max}";
+    }
+
     public function index(Request $request)
     {
         $request->validate([
-            'tahun' => 'nullable|integer|min:2020|max:2099',
+            'tahun' => $this->yearRule(),
         ]);
 
         $tahun = (int) $request->input('tahun', $this->dashboardService->getDefaultTahun());
@@ -72,7 +105,7 @@ class HomeController extends Controller
     public function exportExcel(Request $request)
     {
         $request->validate([
-            'tahun' => 'nullable|integer|min:2020|max:2099',
+            'tahun' => $this->yearRule(),
             'id_dinas' => 'nullable|integer|exists:dinas,id',
             'status' => ['nullable', 'string', \Illuminate\Validation\Rule::in(StatusMonev::values())],
             'search' => 'nullable|string|max:100',
@@ -89,7 +122,7 @@ class HomeController extends Controller
     public function exportPdf(Request $request)
     {
         $request->validate([
-            'tahun' => 'nullable|integer|min:2020|max:2099',
+            'tahun' => $this->yearRule(),
             'id_dinas' => 'nullable|integer|exists:dinas,id',
             'status' => ['nullable', 'string', \Illuminate\Validation\Rule::in(StatusMonev::values())],
             'search' => 'nullable|string|max:100',
@@ -121,7 +154,7 @@ class HomeController extends Controller
     public function exportKegiatanStatistik(Request $request)
     {
         $request->validate([
-            'tahun' => 'nullable|integer|min:2020|max:2099',
+            'tahun' => $this->yearRule(),
             'id_dinas' => 'nullable|integer|exists:dinas,id',
             'jenis' => 'nullable|string|in:survei,pendataan_lengkap,kompromin',
             'search' => 'nullable|string|max:100',
@@ -146,7 +179,7 @@ class HomeController extends Controller
     public function exportMetadata(Request $request)
     {
         $request->validate([
-            'tahun' => 'nullable|integer|min:2020|max:2099',
+            'tahun' => $this->yearRule(),
             'id_dinas' => 'nullable|integer|exists:dinas,id',
             'jenis' => 'nullable|string|in:kegiatan,variabel,indikator',
             'search' => 'nullable|string|max:100',
@@ -171,7 +204,7 @@ class HomeController extends Controller
     public function exportRomantik(Request $request)
     {
         $request->validate([
-            'tahun' => 'nullable|integer|min:2020|max:2099',
+            'tahun' => $this->yearRule(),
             'id_dinas' => 'nullable|integer|exists:dinas,id',
             'status' => 'nullable|string|in:done,belum',
             'search' => 'nullable|string|max:100',

@@ -17,9 +17,12 @@ class ListMetadata extends ListRecords {
                 ->label(__('messages.import.download_template'))
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('info')
+                ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false)
+                ->authorize(fn (): bool => auth()->user()?->isAdmin() ?? false)
                 ->action(function () {
+                    abort_unless(auth()->user()?->isAdmin(), 403);
                     $headers = "id_romantik,jenis,tahun,status_dinas,status_kominfo,status_bps\n";
-                    $sample = "1,kegiatan,2024,belum_menyusun,belum_diajukan,sedang_diperiksa\n";
+                    $sample = '1,kegiatan,' . date('Y') . ",belum_menyusun,belum_diajukan,sedang_diperiksa\n";
                     return response()->streamDownload(function () use ($headers, $sample) {
                         echo $headers . $sample;
                     }, 'template_import_metadata.csv', ['Content-Type' => 'text/csv']);
@@ -28,6 +31,8 @@ class ListMetadata extends ListRecords {
                 ->label(__('messages.import.import_excel'))
                 ->icon('heroicon-o-document-arrow-up')
                 ->color('success')
+                ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false)
+                ->authorize(fn (): bool => auth()->user()?->isAdmin() ?? false)
                 ->form([
                     FileUpload::make('file')
                         ->label(__('messages.import.choose_file'))
@@ -37,6 +42,7 @@ class ListMetadata extends ListRecords {
                         ->required(),
                 ])
                 ->action(function (array $data) {
+                    abort_unless(auth()->user()?->isAdmin(), 403);
                     try {
                         $filePath = Storage::disk('local')->path($data['file']);
                         Excel::import(new MetadataImport, $filePath);
@@ -69,7 +75,6 @@ class ListMetadata extends ListRecords {
                             ->send();
                     }
                 }),
-            \Filament\Actions\CreateAction::make()
         ]; 
     } 
 }

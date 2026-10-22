@@ -21,10 +21,10 @@
                 <h1 style="margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -.5px; line-height: 1.3; color: var(--navy);">{{ $kegiatanPendampingan->judul }}</h1>
             </div>
 
-            {{-- Bagian Tengah: Gambar --}}
-            @if($kegiatanPendampingan->gambar)
-                <div style="width: 100%; max-height: 400px; overflow: hidden;">
-                    <img src="{{ asset('storage/' . $kegiatanPendampingan->gambar) }}" alt="{{ $kegiatanPendampingan->judul }}" style="width: 100%; height: auto; object-fit: cover;">
+            {{-- Bagian Tengah: Gambar Utama / Cover --}}
+            @if($kegiatanPendampingan->cover_url)
+                <div style="width: 100%; max-height: 440px; overflow: hidden; background: var(--navy-50);">
+                    <img src="{{ $kegiatanPendampingan->cover_url }}" alt="{{ $kegiatanPendampingan->judul }}" style="width: 100%; max-height: 440px; object-fit: cover; display: block;">
                 </div>
             @endif
 

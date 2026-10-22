@@ -6,10 +6,11 @@ use App\Enums\JenisKegiatan;
 use App\Filament\Resources\KegiatanStatistikResource\Pages;
 use App\Models\KegiatanStatistik;
 use Filament\Forms;
-use Filament\Schemas\Schema;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class KegiatanStatistikResource extends Resource
 {
@@ -24,7 +25,35 @@ class KegiatanStatistikResource extends Resource
     public static function canAccess(): bool
     {
         $user = auth()->user();
-        return $user && ($user->isAdmin() || $user->isKominfo() || $user->isDinas());
+        return $user && ($user->isAdmin() || $user->isKominfo() || $user->isBappeda() || $user->isDinas());
+    }
+
+    public static function canCreate(): bool
+    {
+        $user = auth()->user();
+        return $user !== null && ($user->isAdmin() || $user->isDinas());
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        $user = auth()->user();
+        if (! $user) {
+            return false;
+        }
+        if ($user->isAdmin()) {
+            return true;
+        }
+        return $user->isDinas() && (int) $record->id_dinas === (int) $user->id_dinas;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
     }
 
     public static function form(Schema $form): Schema
@@ -39,15 +68,22 @@ class KegiatanStatistikResource extends Resource
                     }
                     return \App\Models\Dinas::orderBy('nama')->pluck('nama', 'id');
                 })
-                ->searchable()->preload()->required()
+                ->default(fn () => auth()->user()?->isDinas() ? auth()->user()->id_dinas : null)
+                ->in(fn (Forms\Components\Select $component): array => array_keys($component->getEnabledOptions()))
+                ->searchable()
+                ->preload()
+                ->required()
                 ->label('Dinas / OPD'),
             Forms\Components\TextInput::make('nama')
-                ->required()->maxLength(255),
+                ->required()
+                ->maxLength(255),
             Forms\Components\Select::make('jenis')
                 ->options(JenisKegiatan::options())
                 ->required(),
             Forms\Components\TextInput::make('tahun')
-                ->numeric()->required()->default(date('Y')),
+                ->numeric()
+                ->required()
+                ->default(date('Y')),
         ]);
     }
 
@@ -58,38 +94,58 @@ class KegiatanStatistikResource extends Resource
             ->defaultPaginationPageOption(25)
             ->striped()
             ->columns([
-            Tables\Columns\TextColumn::make('dinas.singkatan')
-                ->label('Dinas')->searchable()->sortable()
-                ->width('15%'),
-            Tables\Columns\TextColumn::make('nama')
-                ->searchable()->sortable()->wrap()
-                ->width('55%'),
-            Tables\Columns\TextColumn::make('jenis')
-                ->badge()
-                ->alignCenter()
-                ->width('20%')
-                ->color(fn ($state) => $state instanceof JenisKegiatan ? $state->color() : 'gray'),
-            Tables\Columns\TextColumn::make('tahun')->alignCenter()->sortable()->width('10%'),
-        ])->filters([
-            Tables\Filters\SelectFilter::make('tahun')
-                ->options(fn () => KegiatanStatistik::distinct()->pluck('tahun', 'tahun')->toArray()),
-            Tables\Filters\SelectFilter::make('jenis')
-                ->options(JenisKegiatan::options()),
-        ])->actions([
-            \Filament\Actions\ActionGroup::make([
-                \Filament\Actions\EditAction::make(),
-                \Filament\Actions\DeleteAction::make(),
+                Tables\Columns\TextColumn::make('dinas.nama')
+                    ->label('Dinas / OPD')
+                    ->searchable()
+                    ->sortable()
+                    ->wrap()
+                    ->width('30%'),
+                Tables\Columns\TextColumn::make('nama')
+                    ->searchable()
+                    ->sortable()
+                    ->wrap()
+                    ->width('45%'),
+                Tables\Columns\TextColumn::make('jenis')
+                    ->badge()
+                    ->alignCenter()
+                    ->width('15%')
+                    ->color(fn ($state) => $state instanceof JenisKegiatan ? $state->color() : 'gray'),
+                Tables\Columns\TextColumn::make('tahun')
+                    ->alignCenter()
+                    ->sortable()
+                    ->width('10%'),
             ])
-        ])->bulkActions([
-            \Filament\Actions\BulkActionGroup::make([
-                \Filament\Actions\DeleteBulkAction::make(),
-            ]),
-        ]);
+            ->filters([
+                Tables\Filters\SelectFilter::make('id_dinas')
+                    ->label('Dinas / OPD')
+                    ->relationship('dinas', 'nama')
+                    ->searchable()
+                    ->preload()
+                    ->visible(fn (): bool => ! (auth()->user()?->isDinas() ?? false)),
+                Tables\Filters\SelectFilter::make('tahun')
+                    ->options(fn () => KegiatanStatistik::distinct()->pluck('tahun', 'tahun')->toArray()),
+                Tables\Filters\SelectFilter::make('jenis')
+                    ->options(JenisKegiatan::options()),
+            ])
+            ->actions([
+                \Filament\Actions\ActionGroup::make([
+                    \Filament\Actions\EditAction::make()
+                        ->visible(fn (Model $record): bool => static::canEdit($record)),
+                    \Filament\Actions\DeleteAction::make()
+                        ->visible(fn (Model $record): bool => static::canDelete($record)),
+                ]),
+            ])
+            ->bulkActions([
+                \Filament\Actions\BulkActionGroup::make([
+                    \Filament\Actions\DeleteBulkAction::make()
+                        ->visible(fn (): bool => static::canDeleteAny()),
+                ]),
+            ]);
     }
 
     public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
     {
-        $query = parent::getEloquentQuery();
+        $query = parent::getEloquentQuery()->with('dinas');
         $user = auth()->user();
         if ($user?->isDinas() && $user->id_dinas) {
             $query->where('id_dinas', $user->id_dinas);

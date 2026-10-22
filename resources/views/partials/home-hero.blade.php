@@ -24,7 +24,7 @@
                 }
             </style>
             <h1 class="hero-title anim-fade-up delay-2" style="margin: 0; min-height: 1.2em;"
-                x-data="{ text1: '', text2: '', full1: 'Selamat Datang di ', full2: 'Paseban' }" x-init="
+                x-data="{ text1: '', text2: '', full1: 'Selamat Datang di ', full2: @js(setting('app_nama', 'Paseban')) }" x-init="
                     setTimeout(() => {
                         let typeLoop = () => {
                             let i = 0, j = 0;

@@ -5,8 +5,8 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\DinasResource\Pages;
 use App\Models\Dinas;
 use Filament\Forms;
-use Filament\Schemas\Schema;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 
@@ -28,15 +28,15 @@ class DinasResource extends Resource
     {
         return $form->components([
             Forms\Components\TextInput::make('nama')
-                ->required()->maxLength(255)->columnSpanFull(),
+                ->required()
+                ->maxLength(255)
+                ->columnSpanFull(),
             Forms\Components\TextInput::make('instansi_code')
                 ->label('Kode Instansi (API Sedata)')
                 ->helperText('Diperlukan untuk menarik data dari Sedata Sebantul. Contoh: 10200')
                 ->maxLength(50),
             Forms\Components\TextInput::make('singkatan')
                 ->maxLength(50),
-            Forms\Components\TextInput::make('kategori')
-                ->maxLength(100),
         ]);
     }
 
@@ -46,17 +46,23 @@ class DinasResource extends Resource
             ->defaultPaginationPageOption(25)
             ->striped()
             ->columns([
-                Tables\Columns\TextColumn::make('id')->label('ID')->alignCenter()->sortable(),
-                Tables\Columns\TextColumn::make('nama')->searchable()->sortable()->wrap(),
-                Tables\Columns\TextColumn::make('singkatan')->searchable(),
-                Tables\Columns\TextColumn::make('kategori')
-                    ->badge()
+                Tables\Columns\TextColumn::make('id')
+                    ->label('ID')
                     ->alignCenter()
-                    ->color(function (?string $state): string {
-                        if (!$state) return 'gray';
-                        $colors = ['primary', 'success', 'warning', 'danger', 'info'];
-                        return $colors[abs(crc32($state)) % count($colors)];
-                    }),
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('instansi_code')
+                    ->label('Kode Instansi')
+                    ->badge()
+                    ->color('primary')
+                    ->alignCenter()
+                    ->searchable()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('nama')
+                    ->searchable()
+                    ->sortable()
+                    ->wrap(),
+                Tables\Columns\TextColumn::make('singkatan')
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('kegiatan_statistik_count')
                     ->counts('kegiatanStatistik')
                     ->label('Jumlah Kegiatan')
@@ -64,8 +70,15 @@ class DinasResource extends Resource
                     ->sortable(),
             ])
             ->filters([])
-            ->actions([\Filament\Actions\EditAction::make(), \Filament\Actions\DeleteAction::make()])
-            ->bulkActions([\Filament\Actions\BulkActionGroup::make([\Filament\Actions\DeleteBulkAction::make()])]);
+            ->actions([
+                \Filament\Actions\EditAction::make(),
+                \Filament\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                \Filament\Actions\BulkActionGroup::make([
+                    \Filament\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
     }
 
     public static function getPages(): array

@@ -78,7 +78,7 @@
                     @forelse($romantik as $item)
                         <tr style="border-bottom: 1px solid var(--line);">
                             <td style="padding: 16px; font-weight: 500; color: var(--ink);">
-                                {{ $item->kegiatanStatistik->dinas->singkatan ?? '-' }}
+                                {{ $item->kegiatanStatistik->dinas->nama ?? '-' }}
                             </td>
                             <td style="padding: 16px; font-weight: 500; color: var(--ink);">
                                 {{ $item->kegiatanStatistik->nama }}
@@ -144,7 +144,7 @@
                     <div>
                         <div
                             style="font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; text-transform: uppercase;">
-                            {{ $item->kegiatanStatistik->dinas->singkatan ?? '-' }}</div>
+                            {{ $item->kegiatanStatistik->dinas->nama ?? '-' }}</div>
                         <div style="font-size: 14.5px; font-weight: 700; color: var(--navy); line-height: 1.35;">
                             {{ $item->kegiatanStatistik->nama }}</div>
                     </div>

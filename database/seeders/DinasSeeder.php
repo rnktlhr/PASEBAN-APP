@@ -174,7 +174,7 @@ class DinasSeeder extends Seeder
             // override diskominfo slug manual so admin seeder doesn't break
             $slug = Str::slug($item[1] . '-' . $item[2]);
             if (str_contains(strtolower($item[0]), 'komunikasi dan informatika')) {
-                $slug = 'diskominfo';
+                $slug = config('paseban.seed.kominfo_slug', 'diskominfo');
             }
             
             Dinas::updateOrCreate(

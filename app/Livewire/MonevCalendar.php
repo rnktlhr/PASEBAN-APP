@@ -66,8 +66,8 @@ class MonevCalendar extends Component
 
         $items = $monevQuery->get();
 
-        $tepatWaktu = $items->where('status', StatusMonev::TEPAT_WAKTU)->count();
-        $terlambat = $items->where('status', StatusMonev::TERLAMBAT)->count();
+        $tepatWaktu = $items->filter(fn ($i) => ($i->status instanceof StatusMonev ? $i->status->value : $i->status) === StatusMonev::TEPAT_WAKTU->value)->count();
+        $terlambat = $items->filter(fn ($i) => ($i->status instanceof StatusMonev ? $i->status->value : $i->status) === StatusMonev::TERLAMBAT->value)->count();
         $total = $items->count();
         $pct = $total > 0 ? round(($tepatWaktu / $total) * 100) : 0;
 
@@ -88,7 +88,7 @@ class MonevCalendar extends Component
         $data = $this->monevData;
 
         // Provide Dinas list to view instead of querying in Blade template
-        $dinasList = Dinas::orderBy('singkatan')->get(['id', 'singkatan']);
+        $dinasList = Dinas::orderBy('nama')->get(['id', 'nama', 'singkatan']);
 
         return view('livewire.monev-calendar', [
             'monevItems' => $data['items'],

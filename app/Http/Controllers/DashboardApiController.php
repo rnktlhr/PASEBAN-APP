@@ -18,10 +18,18 @@ class DashboardApiController extends Controller
         protected DashboardService $dashboardService
     ) {}
 
+    protected function yearRule(): string
+    {
+        $min = (int) config('paseban.min_year', 2020);
+        $max = (int) config('paseban.max_year', 2099);
+
+        return "nullable|integer|min:{$min}|max:{$max}";
+    }
+
     public function getChartData(Request $request)
     {
         $request->validate([
-            'year' => 'nullable|integer|min:2020|max:2099',
+            'year' => $this->yearRule(),
             'type' => 'required|string|in:kegiatan,romantik,metadata,aliran',
         ]);
 
@@ -58,7 +66,12 @@ class DashboardApiController extends Controller
         }
 
         if ($type === 'aliran') {
-            return response()->json(['done' => 0, 'belum' => 0, 'pct' => 0]);
+            $summary = app(\App\Services\PublicDataService::class)->getAliranDataSummary($year);
+            return response()->json([
+                'done' => $summary['sudahTayang'] ?? 0,
+                'belum' => $summary['belumTayang'] ?? 0,
+                'pct' => $summary['pctTayang'] ?? 0,
+            ]);
         }
 
         return response()->json(['error' => 'Invalid type'], 400);
@@ -67,7 +80,7 @@ class DashboardApiController extends Controller
     public function getChartDetails(Request $request)
     {
         $request->validate([
-            'year' => 'nullable|integer|min:2020|max:2099',
+            'year' => $this->yearRule(),
             'type' => 'required|string|in:kegiatan,romantik,metadata,aliran',
             'status' => 'required|string|max:50',
         ]);

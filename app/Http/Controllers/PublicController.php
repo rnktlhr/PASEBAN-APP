@@ -15,9 +15,17 @@ use Illuminate\Http\Request;
 
 class PublicController extends Controller
 {
+    protected function yearRule(): string
+    {
+        $min = (int) config('paseban.min_year', 2020);
+        $max = (int) config('paseban.max_year', 2099);
+
+        return "nullable|integer|min:{$min}|max:{$max}";
+    }
+
     public function kegiatan(Request $request, PublicDataService $service)
     {
-        $request->validate(['tahun' => 'nullable|integer|min:2020|max:2099']);
+        $request->validate(['tahun' => $this->yearRule()]);
         $tahun = (int) $request->query('tahun', KegiatanStatistik::max('tahun') ?? date('Y'));
 
         $query = KegiatanStatistik::with('dinas')->where('tahun', $tahun);
@@ -51,7 +59,7 @@ class PublicController extends Controller
 
     public function romantik(Request $request, PublicDataService $service)
     {
-        $request->validate(['tahun' => 'nullable|integer|min:2020|max:2099']);
+        $request->validate(['tahun' => $this->yearRule()]);
         $tahun = (int) $request->query('tahun', KegiatanStatistik::max('tahun') ?? date('Y'));
 
         $query = Romantik::with('kegiatanStatistik.dinas')->where('tahun', $tahun);
@@ -91,7 +99,7 @@ class PublicController extends Controller
 
     public function metadata(Request $request, PublicDataService $service)
     {
-        $request->validate(['tahun' => 'nullable|integer|min:2020|max:2099']);
+        $request->validate(['tahun' => $this->yearRule()]);
         $tahun = (int) $request->query('tahun', KegiatanStatistik::max('tahun') ?? date('Y'));
 
         $query = Metadata::with('kegiatanStatistik.dinas')->where('tahun', $tahun);
@@ -114,7 +122,7 @@ class PublicController extends Controller
             });
         }
 
-        $metadata = $query->orderBy('id_kegiatan')->orderBy('jenis')->paginate(10)->withQueryString();
+        $metadata = $query->orderBy('id_romantik')->orderBy('jenis')->paginate(10)->withQueryString();
         $dinasList = Dinas::orderBy('nama')->get();
 
         $summary = $service->getMetadataSummary($tahun);
@@ -127,7 +135,7 @@ class PublicController extends Controller
 
     public function aliranData(Request $request, PublicDataService $service)
     {
-        $request->validate(['tahun' => 'nullable|integer|min:2020|max:2099']);
+        $request->validate(['tahun' => $this->yearRule()]);
         $tahun = (int) $request->query('tahun', KegiatanStatistik::max('tahun') ?? date('Y'));
 
         $summary = $service->getAliranDataSummary($tahun);
@@ -140,7 +148,7 @@ class PublicController extends Controller
 
     public function monev(Request $request)
     {
-        $request->validate(['tahun' => 'nullable|integer|min:2020|max:2099']);
+        $request->validate(['tahun' => $this->yearRule()]);
         $tahun = (int) $request->query('tahun', date('Y'));
 
         return view('public.monev', compact('tahun'));
@@ -148,7 +156,7 @@ class PublicController extends Controller
 
     public function pembinaan(Request $request, PublicDataService $service)
     {
-        $request->validate(['tahun' => 'nullable|integer|min:2020|max:2099']);
+        $request->validate(['tahun' => $this->yearRule()]);
         $tahun = (int) $request->query('tahun', date('Y'));
 
         // FIX N+1 Query: Tambahkan with('kehadiranPembinaan')
@@ -163,7 +171,7 @@ class PublicController extends Controller
             ->take(3)
             ->get();
 
-        $dinasList = Dinas::orderBy('nama')->get();
+        $dinasList = Dinas::opd()->orderBy('nama')->get();
 
         $rekap = $service->getPembinaanRekap($sesiPembinaan, $dinasList);
 

@@ -23,11 +23,14 @@ class MetadataImport implements ToModel, WithHeadingRow, WithValidation
 
     public function rules(): array
     {
+        $minYear = (int) config('paseban.min_year', 2020);
+        $maxYear = (int) config('paseban.max_year', 2099);
+
         return [
             // unique: relasi 1:1 dengan romantik
             'id_romantik'    => 'required|integer|exists:romantik,id|unique:metadata,id_romantik',
             'jenis'          => 'required|string|in:kegiatan,variabel,indikator',
-            'tahun'          => 'required|integer|min:2020|max:2099',
+            'tahun'          => "required|integer|min:{$minYear}|max:{$maxYear}",
             'status_dinas'   => 'nullable|string|in:belum_menyusun,sudah_menyusun',
             'status_kominfo' => 'nullable|string|in:belum_diajukan,draft,submit,sudah_diperbaiki,disetujui',
             'status_bps'     => 'nullable|string|in:sedang_diperiksa,perlu_perbaikan,disetujui',

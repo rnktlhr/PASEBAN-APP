@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'PASEBAN')
-@section('meta_description', 'Dashboard pemantauan kegiatan statistik sektoral Kabupaten Bantul. Lihat progress Romantik, Metadata, Aliran Data, dan Monitoring Evaluasi.')
+@section('title', setting('app_nama', 'PASEBAN'))
+@section('meta_description', setting('app_deskripsi'))
 
 @section('content')
     @include('partials.home-hero')
@@ -197,15 +197,8 @@
                         <div style="flex: 0 0 calc(33.333% - 14px); min-width: 300px; scroll-snap-align: start; display: flex;">
                             <a href="{{ route('kegiatan-pendampingan.show', $berita) }}" style="width: 100%; text-decoration: none; color: inherit; border-radius: var(--radius); overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='var(--shadow-md)';" onmouseout="this.style.transform='none'; this.style.boxShadow='var(--shadow-sm)';">
                                 <div style="height: 180px; background: linear-gradient(135deg, var(--navy), var(--orange)); position: relative;">
-                                    @php
-                                        $coverImage = $berita->gambar ? asset('storage/' . $berita->gambar) : null;
-                                        if (!$coverImage && $berita->narasi) {
-                                            preg_match('/<img.+src=[\'"](?P<src>.+?)[\'"].*>/i', $berita->narasi, $image);
-                                            $coverImage = $image['src'] ?? null;
-                                        }
-                                    @endphp
-                                    @if($coverImage)
-                                        <img src="{{ $coverImage }}" alt="{{ $berita->judul }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    @if($berita->cover_url)
+                                        <img src="{{ $berita->cover_url }}" alt="{{ $berita->judul }}" style="width: 100%; height: 100%; object-fit: cover;">
                                     @endif
                                     <div style="position: absolute; top: 14px; left: 14px; padding: 5px 10px; border-radius: 4px; background: var(--orange); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .3px; z-index: 10;">
                                         {{ ucfirst($berita->kategori) }}</div>

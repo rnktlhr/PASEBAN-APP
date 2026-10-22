@@ -33,6 +33,7 @@ return [
 
     'bantul' => [
         'api_url' => env('API_BANTUL_BASE_URL', 'https://data.bantulkab.go.id/api'),
+        'verify_ssl' => (bool) env('API_BANTUL_VERIFY_SSL', true),
     ],
 
 ];

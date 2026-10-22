@@ -1,25 +1,32 @@
 <?php
+
 namespace App\Filament\Resources\KegiatanStatistikResource\Pages;
+
 use App\Filament\Resources\KegiatanStatistikResource;
-use Filament\Resources\Pages\ListRecords;
 use App\Imports\KegiatanStatistikImport;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Resources\Pages\ListRecords;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
-class ListKegiatanStatistik extends ListRecords { 
-    protected static string $resource = KegiatanStatistikResource::class; 
-    
-    protected function getHeaderActions(): array { 
+class ListKegiatanStatistik extends ListRecords
+{
+    protected static string $resource = KegiatanStatistikResource::class;
+
+    protected function getHeaderActions(): array
+    {
         return [
             Action::make('download_template')
                 ->label(__('messages.import.download_template'))
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('info')
+                ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false)
+                ->authorize(fn (): bool => auth()->user()?->isAdmin() ?? false)
                 ->action(function () {
-                    $headers = "id_dinas,nama,jenis,tahun\n";
-                    $sample = "1,Survei Penduduk,survei,2024\n";
+                    abort_unless(auth()->user()?->isAdmin(), 403);
+                    $headers = "kode_instansi,nama_dinas,nama,jenis,tahun\n";
+                    $sample = '11000,Dinas Sosial,Survei Penduduk,survei,' . date('Y') . "\n";
                     return response()->streamDownload(function () use ($headers, $sample) {
                         echo $headers . $sample;
                     }, 'template_import_kegiatan.csv', ['Content-Type' => 'text/csv']);
@@ -28,6 +35,8 @@ class ListKegiatanStatistik extends ListRecords {
                 ->label(__('messages.import.import_excel'))
                 ->icon('heroicon-o-document-arrow-up')
                 ->color('success')
+                ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false)
+                ->authorize(fn (): bool => auth()->user()?->isAdmin() ?? false)
                 ->form([
                     \Filament\Forms\Components\TextInput::make('tahun')
                         ->label('Tahun Data')
@@ -42,11 +51,12 @@ class ListKegiatanStatistik extends ListRecords {
                         ->required(),
                 ])
                 ->action(function (array $data) {
+                    abort_unless(auth()->user()?->isAdmin(), 403);
                     try {
                         $filePath = Storage::disk('local')->path($data['file']);
                         Excel::import(new KegiatanStatistikImport($data['tahun']), $filePath);
                         Storage::disk('local')->delete($data['file']);
-                        
+
                         \Filament\Notifications\Notification::make()
                             ->title(__('messages.import.success'))
                             ->success()
@@ -75,6 +85,7 @@ class ListKegiatanStatistik extends ListRecords {
                     }
                 }),
             \Filament\Actions\CreateAction::make()
-        ]; 
-    } 
+                ->visible(fn (): bool => KegiatanStatistikResource::canCreate()),
+        ];
+    }
 }

@@ -29,9 +29,11 @@ class SyncAliranStats extends Command
     {
         $this->info('Memulai sinkronisasi statistik Aliran Data...');
 
+        $verifySsl = (bool) config('services.bantul.verify_ssl', true);
+
         try {
             // Ambil daftar instansi
-            $response = Http::withoutVerifying()->timeout(15)->get(config('services.bantul.api_url') . '/instansi');
+            $response = Http::withOptions(['verify' => $verifySsl])->timeout(15)->get(config('services.bantul.api_url') . '/instansi');
 
             if (!$response->successful()) {
                 $this->error('Gagal mengambil daftar instansi dari API.');
@@ -67,7 +69,7 @@ class SyncAliranStats extends Command
                     $hasData = false;
 
                     do {
-                        $res = Http::withoutVerifying()->timeout(10)->get(config('services.bantul.api_url') . '/indikator', [
+                        $res = Http::withOptions(['verify' => $verifySsl])->timeout(10)->get(config('services.bantul.api_url') . '/indikator', [
                             'instansi_code' => $code,
                             'page' => $page,
                         ]);

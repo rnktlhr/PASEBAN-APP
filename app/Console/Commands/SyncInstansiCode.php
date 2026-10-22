@@ -29,7 +29,9 @@ class SyncInstansiCode extends Command
     {
         $this->info('Mengambil data instansi dari Sedata Sebantul...');
 
-        $response = Http::timeout(15)->get(config('services.bantul.api_url') . '/instansi');
+        $response = Http::withOptions(['verify' => (bool) config('services.bantul.verify_ssl', true)])
+            ->timeout(15)
+            ->get(config('services.bantul.api_url') . '/instansi');
 
         if (!$response->successful()) {
             $this->error('Gagal menghubungi API Sedata Sebantul.');

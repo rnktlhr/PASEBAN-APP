@@ -154,10 +154,12 @@ class DashboardService
      */
     public function getPembinaanStats(int $tahun): array
     {
-        $totalDinas = Dinas::count();
+        $totalDinas = Dinas::opd()->count();
         $totalSesiPembinaan = Pembinaan::whereYear('tanggal', $tahun)->count();
         $totalKehadiran = KehadiranPembinaan::whereHas('pembinaan', function ($q) use ($tahun) {
             $q->whereYear('tanggal', $tahun);
+        })->whereHas('dinas', function ($q) {
+            $q->opd();
         })->where('hadir', true)->count();
         $maxKehadiran = $totalSesiPembinaan * $totalDinas;
         $pctKehadiran = $maxKehadiran > 0 ? round(($totalKehadiran / $maxKehadiran) * 100) : 0;

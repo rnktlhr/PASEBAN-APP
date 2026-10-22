@@ -34,7 +34,7 @@ class ActivityLog extends Model
      * tidak pernah dari input form pengguna.
      */
     protected $fillable = [
-        'user_id',
+        'id_user',
         'action',
         'subject_type',
         'subject_id',
@@ -55,7 +55,7 @@ class ActivityLog extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_user');
     }
 
     public function subject(): MorphTo
@@ -102,7 +102,7 @@ class ActivityLog extends Model
     ): void {
         try {
             static::create([
-                'user_id' => $userId ?? Auth::id(),
+                'id_user' => $userId ?? Auth::id(),
                 'action' => $action,
                 'subject_type' => $subject ? $subject->getMorphClass() : null,
                 'subject_id' => $subject?->getKey(),

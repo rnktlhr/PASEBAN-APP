@@ -21,6 +21,13 @@ class Monev extends Model
         'status',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'status' => StatusMonev::class,
+        ];
+    }
+
     public function kegiatanStatistik(): BelongsTo
     {
         return $this->belongsTo(KegiatanStatistik::class, 'id_kegiatan');

@@ -108,7 +108,7 @@ class ActivityLogResource extends Resource
                 Tables\Filters\SelectFilter::make('action')
                     ->label(__('messages.audit.columns.action'))
                     ->options(ActivityLog::actionOptions()),
-                Tables\Filters\SelectFilter::make('user_id')
+                Tables\Filters\SelectFilter::make('id_user')
                     ->label(__('messages.audit.columns.user'))
                     ->options(fn () => User::query()->orderBy('nama')->pluck('nama', 'id')->all())
                     ->searchable(),

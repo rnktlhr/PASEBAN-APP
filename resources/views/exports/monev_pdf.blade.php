@@ -30,7 +30,7 @@
                 <td>{{ $index + 1 }}</td>
                 <td>{{ $monev->kegiatanStatistik->nama ?? '-' }}</td>
                 <td>{{ $monev->kegiatanStatistik->dinas->nama ?? '-' }}</td>
-                <td>{{ $monev->status?->label() ?? '-' }}</td>
+                <td>{{ ($monev->status instanceof \App\Enums\StatusMonev ? $monev->status : \App\Enums\StatusMonev::tryFrom((string) $monev->status))?->label() ?? '-' }}</td>
                 <td>{{ $monev->statusBpsLabel('metadata') }}</td>
                 <td>{{ $monev->statusBpsLabel('romantik') }}</td>
                 @for($m = 1; $m <= 12; $m++)

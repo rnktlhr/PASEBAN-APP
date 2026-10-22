@@ -136,12 +136,11 @@
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
             @foreach($latestKegiatanPendampingan as $ba)
             <div style="background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;">
-                @if($ba->gambar)
-                <div style="height: 200px; background-image: url('{{ asset('storage/'.$ba->gambar) }}'); background-size: cover; background-position: center; position: relative;">
-                @else
-                <div style="height: 200px; background: linear-gradient(135deg, var(--navy), var(--orange)); position: relative;">
-                @endif
-                    <div style="position: absolute; top: 16px; left: 16px; background: var(--orange); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px;">{{ $ba->kategori }}</div>
+                <div style="height: 200px; background: linear-gradient(135deg, var(--navy), var(--orange)); position: relative; overflow: hidden;">
+                    @if($ba->cover_url)
+                        <img src="{{ $ba->cover_url }}" alt="{{ $ba->judul }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    @endif
+                    <div style="position: absolute; top: 16px; left: 16px; background: var(--orange); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px; z-index: 2;">{{ $ba->kategori }}</div>
                 </div>
                 <div style="padding: 24px; display: flex; flex-direction: column; flex: 1;">
                     <div style="font-size: 12px; font-family: monospace; color: var(--muted); margin-bottom: 8px;">{{ $ba->tanggal->format('d M Y') }}</div>
@@ -175,14 +174,12 @@
             </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
-            <!-- Table -->
-            <div x-data="{ perPage: 10, page: 1 }">
-                <div style="background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm);">
+        <div x-data="{ perPage: 10, page: 1, totalRows: {{ count($rekapKehadiran) }} }">
+            <div style="background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm);">
                 <div style="padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                         <span style="font-size: 13.5px; color: var(--muted);">Tampilkan</span>
-                        <select class="styled-select" x-model.number="perPage" style="padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; outline: none;">
+                        <select class="styled-select" x-model.number="perPage" @change="page = 1" style="padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; outline: none;">
                             <option value="10">10</option>
                             <option value="25">25</option>
                             <option value="50">50</option>
@@ -267,19 +264,18 @@
                     </div>
                     @endforelse
                 </div>
-                </div>
             </div>
             
-            <div class="flex-col-mobile" style="padding-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <div class="flex-col-mobile" style="margin-top: 20px; padding: 4px 2px; display: flex; justify-content: space-between; align-items: center; gap: 16px;">
                 <div style="font-size: 13.5px; color: var(--muted);">
-                    Menampilkan entri dari total {{ count($rekapKehadiran) }}
+                    Menampilkan <span x-text="totalRows === 0 ? 0 : ((page - 1) * perPage + 1)"></span>&ndash;<span x-text="Math.min(page * perPage, totalRows)"></span> entri dari total {{ count($rekapKehadiran) }} OPD
                 </div>
                 <div style="display: flex; gap: 12px;">
-                    <button type="button" @click="if(page > 1) page--" style="padding: 10px 16px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); color: var(--navy); transition: all 0.2s; flex-direction: row; flex-wrap: nowrap; white-space: nowrap;" :style="page === 1 ? { opacity: 0.5, cursor: 'not-allowed' } : {}">
+                    <button type="button" @click="if(page > 1) page--" :disabled="page <= 1" style="padding: 10px 16px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); color: var(--navy); transition: all 0.2s; flex-direction: row; flex-wrap: nowrap; white-space: nowrap;" :style="page <= 1 ? { opacity: 0.5, cursor: 'not-allowed' } : {}">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><polyline points="15 18 9 12 15 6"></polyline></svg>
                         Previous
                     </button>
-                    <button type="button" @click="if(page < Math.ceil({{ count($rekapKehadiran) }} / perPage)) page++" style="padding: 10px 16px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); color: var(--navy); transition: all 0.2s; flex-direction: row; flex-wrap: nowrap; white-space: nowrap;" :style="page >= Math.ceil({{ count($rekapKehadiran) }} / perPage) ? { opacity: 0.5, cursor: 'not-allowed' } : {}">
+                    <button type="button" @click="if(page < Math.ceil(totalRows / perPage)) page++" :disabled="page >= Math.max(1, Math.ceil(totalRows / perPage))" style="padding: 10px 16px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); color: var(--navy); transition: all 0.2s; flex-direction: row; flex-wrap: nowrap; white-space: nowrap;" :style="page >= Math.max(1, Math.ceil(totalRows / perPage)) ? { opacity: 0.5, cursor: 'not-allowed' } : {}">
                         Next
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </button>
@@ -289,167 +285,168 @@
     </div>
 
     <!-- Pustaka Section -->
-    <div id="materi">
+    <div id="materi" x-data="{ perPage: 10, page: 1, search: '', totalRows: {{ count($materiPembinaan) }} }">
         <div class="flex-col-mobile" style="margin-bottom: 24px;">
             <div>
                 <h2 style="font-size: 24px; font-weight: 800; color: var(--navy); margin: 0 0 8px;">Materi Pembinaan</h2>
                 <p style="color: var(--muted); font-size: 15px; margin: 0;">Unduh modul, panduan, dan rekaman pembinaan statistik sektoral.</p>
             </div>
-            <div class="w-full-mobile" style="position: relative; width: 100%;">
+            <div class="w-full-mobile" style="position: relative; width: 100%; max-width: 280px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="text" class="w-full-mobile" placeholder="Cari materi..." style="padding: 10px 14px 10px 36px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; width: 100%; max-width: 280px; outline: none; color: var(--ink); background: #fff; box-shadow: var(--shadow-sm);">
+                <input type="text" x-model="search" @input="page = 1" class="w-full-mobile" placeholder="Cari materi..." style="padding: 10px 14px 10px 36px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; width: 100%; max-width: 280px; outline: none; color: var(--ink); background: #fff; box-shadow: var(--shadow-sm);">
             </div>
         </div>
 
-        <div x-data="{ perPage: 10, page: 1 }">
+        <div>
             <div style="background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm);">
-            <div style="padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 13.5px; color: var(--muted);">Tampilkan</span>
-                    <select class="styled-select" x-model.number="perPage" style="padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; outline: none;">
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
-                    </select>
-                    <span style="font-size: 13.5px; color: var(--muted);">entri</span>
+                <div style="padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 13.5px; color: var(--muted);">Tampilkan</span>
+                        <select class="styled-select" x-model.number="perPage" @change="page = 1" style="padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; outline: none;">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span style="font-size: 13.5px; color: var(--muted);">entri</span>
+                    </div>
                 </div>
-            </div>
-            <div class="table-responsive desktop-only">
-                <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
-                    <thead>
-                        <tr style="background: var(--navy-50); border-bottom: 1px solid var(--line);">
-                            <th style="padding: 16px 20px; text-align: left; font-weight: 700; color: var(--navy);">Judul Materi</th>
-                            <th style="padding: 16px; text-align: center; font-weight: 700; color: var(--navy); width: 120px;">Jenis</th>
-                            <th style="padding: 16px; text-align: center; font-weight: 700; color: var(--navy); width: 160px;">Tanggal</th>
-                            <th style="padding: 16px; text-align: center; font-weight: 700; color: var(--navy); width: 160px;">Unduh</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($materiPembinaan as $idx => $materi)
-                        <tr style="border-bottom: 1px solid var(--line);" x-show="page === Math.ceil({{ $idx + 1 }} / perPage)">
-                            <td style="padding: 20px; display: flex; align-items: flex-start; gap: 16px;">
-                                @if($materi->jenis == 'VIDEO')
-                                <div style="width: 40px; height: 40px; background: rgba(235, 137, 27, 0.1); color: var(--orange); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
-                                </div>
-                                @elseif($materi->jenis == 'DOCX')
-                                <div style="width: 40px; height: 40px; background: rgba(37, 99, 235, 0.1); color: #2563eb; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                                </div>
-                                @else
-                                <div style="width: 40px; height: 40px; background: rgba(220, 38, 38, 0.1); color: #dc2626; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                                </div>
-                                @endif
-                                <div>
-                                    <div style="font-weight: 700; color: var(--navy); margin-bottom: 4px;">{{ $materi->judul }}</div>
-                                    <div style="font-size: 12px; color: var(--muted);">{{ $materi->ukuran_file ?? '-' }}</div>
-                                </div>
-                            </td>
-                            <td style="padding: 20px; text-align: center;">
-                                @if($materi->jenis == 'VIDEO')
-                                <span style="font-size: 10px; font-weight: 800; color: var(--orange); background: rgba(235, 137, 27, 0.1); padding: 4px 8px; border-radius: 4px;">VIDEO</span>
-                                @elseif($materi->jenis == 'DOCX')
-                                <span style="font-size: 10px; font-weight: 800; color: #2563eb; background: rgba(37, 99, 235, 0.1); padding: 4px 8px; border-radius: 4px;">DOCX</span>
-                                @else
-                                <span style="font-size: 10px; font-weight: 800; color: #dc2626; background: rgba(220, 38, 38, 0.1); padding: 4px 8px; border-radius: 4px;">PDF</span>
-                                @endif
-                            </td>
-                            <td style="padding: 20px; text-align: center; color: var(--muted);">{{ $materi->tanggal ? $materi->tanggal->format('M Y') : '-' }}</td>
-                            <td style="padding: 20px; text-align: center;">
-                                @if($materi->jenis == 'VIDEO' && $materi->link_url)
-                                <a href="{{ $materi->link_url }}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--ink); color: var(--ink); border-radius: 6px; font-weight: 600; font-size: 13px; text-decoration: none; background: transparent; transition: all 0.2s; cursor: pointer;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                                    Putar Video
-                                </a>
-                                @elseif($materi->file_path || $materi->link_url)
-                                <a href="{{ $materi->file_path ? asset('storage/' . $materi->file_path) : $materi->link_url }}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--orange); color: var(--orange); border-radius: 6px; font-weight: 600; font-size: 13px; text-decoration: none; background: transparent; transition: all 0.2s; cursor: pointer;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                                    Unduh
-                                </a>
-                                @endif
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="4" style="padding: 40px; text-align: center; color: var(--muted);">
-                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 12px; opacity: .4;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                                <div style="font-weight: 600;">Belum ada materi pembinaan</div>
-                                <div style="font-size: 13px; margin-top: 6px;">Materi akan muncul di sini setelah ditambahkan oleh admin.</div>
-                            </td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                <div class="table-responsive desktop-only">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                        <thead>
+                            <tr style="background: var(--navy-50); border-bottom: 1px solid var(--line);">
+                                <th style="padding: 16px 20px; text-align: left; font-weight: 700; color: var(--navy);">Judul Materi</th>
+                                <th style="padding: 16px; text-align: center; font-weight: 700; color: var(--navy); width: 120px;">Jenis</th>
+                                <th style="padding: 16px; text-align: center; font-weight: 700; color: var(--navy); width: 160px;">Tanggal</th>
+                                <th style="padding: 16px; text-align: center; font-weight: 700; color: var(--navy); width: 160px;">Unduh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($materiPembinaan as $idx => $materi)
+                            <tr style="border-bottom: 1px solid var(--line);" x-show="search.trim() !== '' ? {{ Js::from(strtolower($materi->judul)) }}.includes(search.toLowerCase()) : page === Math.ceil({{ $idx + 1 }} / perPage)">
+                                <td style="padding: 20px; display: flex; align-items: flex-start; gap: 16px;">
+                                    @if($materi->jenis == 'VIDEO')
+                                    <div style="width: 40px; height: 40px; background: rgba(235, 137, 27, 0.1); color: var(--orange); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                                    </div>
+                                    @elseif($materi->jenis == 'DOCX')
+                                    <div style="width: 40px; height: 40px; background: rgba(37, 99, 235, 0.1); color: #2563eb; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                    </div>
+                                    @else
+                                    <div style="width: 40px; height: 40px; background: rgba(220, 38, 38, 0.1); color: #dc2626; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                    </div>
+                                    @endif
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--navy); margin-bottom: 4px;">{{ $materi->judul }}</div>
+                                        <div style="font-size: 12px; color: var(--muted);">{{ $materi->ukuran_file ?? '-' }}</div>
+                                    </div>
+                                </td>
+                                <td style="padding: 20px; text-align: center;">
+                                    @if($materi->jenis == 'VIDEO')
+                                    <span style="font-size: 10px; font-weight: 800; color: var(--orange); background: rgba(235, 137, 27, 0.1); padding: 4px 8px; border-radius: 4px;">VIDEO</span>
+                                    @elseif($materi->jenis == 'DOCX')
+                                    <span style="font-size: 10px; font-weight: 800; color: #2563eb; background: rgba(37, 99, 235, 0.1); padding: 4px 8px; border-radius: 4px;">DOCX</span>
+                                    @else
+                                    <span style="font-size: 10px; font-weight: 800; color: #dc2626; background: rgba(220, 38, 38, 0.1); padding: 4px 8px; border-radius: 4px;">{{ $materi->jenis }}</span>
+                                    @endif
+                                </td>
+                                <td style="padding: 20px; text-align: center; color: var(--muted);">{{ $materi->tanggal ? $materi->tanggal->format('M Y') : '-' }}</td>
+                                <td style="padding: 20px; text-align: center;">
+                                    @if($materi->jenis == 'VIDEO' && $materi->link_url)
+                                    <a href="{{ $materi->link_url }}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--ink); color: var(--ink); border-radius: 6px; font-weight: 600; font-size: 13px; text-decoration: none; background: transparent; transition: all 0.2s; cursor: pointer;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                        Putar Video
+                                    </a>
+                                    @elseif($materi->file_path || $materi->link_url)
+                                    <a href="{{ $materi->file_path ? asset('storage/' . $materi->file_path) : $materi->link_url }}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--orange); color: var(--orange); border-radius: 6px; font-weight: 600; font-size: 13px; text-decoration: none; background: transparent; transition: all 0.2s; cursor: pointer;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                        Unduh
+                                    </a>
+                                    @endif
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="4" style="padding: 40px; text-align: center; color: var(--muted);">
+                                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 12px; opacity: .4;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                    <div style="font-weight: 600;">Belum ada materi pembinaan</div>
+                                    <div style="font-size: 13px; margin-top: 6px;">Materi akan muncul di sini setelah ditambahkan oleh admin.</div>
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
 
-            {{-- Mobile Cards View --}}
-            <div class="mobile-only">
-                @forelse($materiPembinaan as $idx => $materi)
-                <div style="border-bottom: 1px solid var(--line); padding: 16px 20px; display: flex; flex-direction: column; gap: 12px;" x-show="page === Math.ceil({{ $idx + 1 }} / perPage)">
-                    <div style="display: flex; gap: 16px; align-items: flex-start;">
-                        @if($materi->jenis == 'VIDEO')
-                        <div style="width: 40px; height: 40px; background: rgba(235, 137, 27, 0.1); color: var(--orange); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
-                        </div>
-                        @elseif($materi->jenis == 'DOCX')
-                        <div style="width: 40px; height: 40px; background: rgba(37, 99, 235, 0.1); color: #2563eb; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        </div>
-                        @else
-                        <div style="width: 40px; height: 40px; background: rgba(220, 38, 38, 0.1); color: #dc2626; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        </div>
-                        @endif
-                        
-                        <div style="flex: 1;">
-                            <div style="font-weight: 700; color: var(--navy); margin-bottom: 4px; font-size: 14.5px; line-height: 1.35;">{{ $materi->judul }}</div>
-                            <div style="display: flex; gap: 8px; align-items: center;">
-                                @if($materi->jenis == 'VIDEO')
-                                <span style="font-size: 10px; font-weight: 800; color: var(--orange); background: rgba(235, 137, 27, 0.1); padding: 2px 6px; border-radius: 4px;">VIDEO</span>
-                                @elseif($materi->jenis == 'DOCX')
-                                <span style="font-size: 10px; font-weight: 800; color: #2563eb; background: rgba(37, 99, 235, 0.1); padding: 2px 6px; border-radius: 4px;">DOCX</span>
-                                @else
-                                <span style="font-size: 10px; font-weight: 800; color: #dc2626; background: rgba(220, 38, 38, 0.1); padding: 2px 6px; border-radius: 4px;">PDF</span>
-                                @endif
-                                <span style="font-size: 11px; color: var(--muted);">{{ $materi->tanggal ? $materi->tanggal->format('d M Y') : '-' }} &middot; {{ $materi->ukuran_file ?? 'Link' }}</span>
+                {{-- Mobile Cards View --}}
+                <div class="mobile-only">
+                    @forelse($materiPembinaan as $idx => $materi)
+                    <div style="border-bottom: 1px solid var(--line); padding: 16px 20px; display: flex; flex-direction: column; gap: 12px;" x-show="search.trim() !== '' ? {{ Js::from(strtolower($materi->judul)) }}.includes(search.toLowerCase()) : page === Math.ceil({{ $idx + 1 }} / perPage)">
+                        <div style="display: flex; gap: 16px; align-items: flex-start;">
+                            @if($materi->jenis == 'VIDEO')
+                            <div style="width: 40px; height: 40px; background: rgba(235, 137, 27, 0.1); color: var(--orange); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                            </div>
+                            @elseif($materi->jenis == 'DOCX')
+                            <div style="width: 40px; height: 40px; background: rgba(37, 99, 235, 0.1); color: #2563eb; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                            </div>
+                            @else
+                            <div style="width: 40px; height: 40px; background: rgba(220, 38, 38, 0.1); color: #dc2626; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                            </div>
+                            @endif
+                            
+                            <div style="flex: 1;">
+                                <div style="font-weight: 700; color: var(--navy); margin-bottom: 4px; font-size: 14.5px; line-height: 1.35;">{{ $materi->judul }}</div>
+                                <div style="display: flex; gap: 8px; align-items: center;">
+                                    @if($materi->jenis == 'VIDEO')
+                                    <span style="font-size: 10px; font-weight: 800; color: var(--orange); background: rgba(235, 137, 27, 0.1); padding: 2px 6px; border-radius: 4px;">VIDEO</span>
+                                    @elseif($materi->jenis == 'DOCX')
+                                    <span style="font-size: 10px; font-weight: 800; color: #2563eb; background: rgba(37, 99, 235, 0.1); padding: 2px 6px; border-radius: 4px;">DOCX</span>
+                                    @else
+                                    <span style="font-size: 10px; font-weight: 800; color: #dc2626; background: rgba(220, 38, 38, 0.1); padding: 2px 6px; border-radius: 4px;">{{ $materi->jenis }}</span>
+                                    @endif
+                                    <span style="font-size: 11px; color: var(--muted);">{{ $materi->tanggal ? $materi->tanggal->format('d M Y') : '-' }} &middot; {{ $materi->ukuran_file ?? 'Link' }}</span>
+                                </div>
                             </div>
                         </div>
+                        <div style="margin-top: 4px;">
+                            @if($materi->jenis == 'VIDEO' && $materi->link_url)
+                            <a href="{{ $materi->link_url }}" target="_blank" style="display: flex; justify-content: center; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; font-weight: 600; font-size: 13px; text-decoration: none; background: #fff; box-shadow: var(--shadow-sm);">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                Putar Video
+                            </a>
+                            @elseif($materi->file_path || $materi->link_url)
+                            <a href="{{ $materi->file_path ? asset('storage/' . $materi->file_path) : $materi->link_url }}" target="_blank" style="display: flex; justify-content: center; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--orange); color: #fff; border-radius: 8px; font-weight: 600; font-size: 13px; text-decoration: none; background: var(--orange); box-shadow: 0 4px 10px rgba(235,137,27,.25);">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                Unduh Materi
+                            </a>
+                            @endif
+                        </div>
                     </div>
-                    <div style="margin-top: 4px;">
-                        @if($materi->jenis == 'VIDEO' && $materi->link_url)
-                        <a href="{{ $materi->link_url }}" target="_blank" style="display: flex; justify-content: center; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; font-weight: 600; font-size: 13px; text-decoration: none; background: #fff; box-shadow: var(--shadow-sm);">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                            Putar Video
-                        </a>
-                        @elseif($materi->file_path || $materi->link_url)
-                        <a href="{{ $materi->file_path ? asset('storage/' . $materi->file_path) : $materi->link_url }}" target="_blank" style="display: flex; justify-content: center; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--orange); color: #fff; border-radius: 8px; font-weight: 600; font-size: 13px; text-decoration: none; background: var(--orange); box-shadow: 0 4px 10px rgba(235,137,27,.25);">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                            Unduh Materi
-                        </a>
-                        @endif
+                    @empty
+                    <div style="padding: 40px; text-align: center; color: var(--muted);">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 12px; opacity: .4;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        <div style="font-weight: 600;">Belum ada materi pembinaan</div>
+                        <div style="font-size: 13px; margin-top: 6px;">Materi akan muncul di sini setelah ditambahkan oleh admin.</div>
                     </div>
+                    @endforelse
                 </div>
-                @empty
-                <div style="padding: 40px; text-align: center; color: var(--muted);">
-                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 12px; opacity: .4;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    <div style="font-weight: 600;">Belum ada materi pembinaan</div>
-                    <div style="font-size: 13px; margin-top: 6px;">Materi akan muncul di sini setelah ditambahkan oleh admin.</div>
-                </div>
-                @endforelse
             </div>
             
-            <div class="flex-col-mobile" style="padding-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <div class="flex-col-mobile" style="margin-top: 20px; padding: 4px 2px; display: flex; justify-content: space-between; align-items: center; gap: 16px;">
                 <div style="font-size: 13.5px; color: var(--muted);">
-                    Menampilkan entri dari total {{ count($materiPembinaan) }}
+                    Menampilkan <span x-text="totalRows === 0 ? 0 : ((page - 1) * perPage + 1)"></span>&ndash;<span x-text="Math.min(page * perPage, totalRows)"></span> entri dari total {{ count($materiPembinaan) }} materi
                 </div>
                 <div style="display: flex; gap: 12px;">
-                    <button type="button" @click="if(page > 1) page--" style="padding: 10px 16px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); color: var(--navy); transition: all 0.2s; flex-direction: row; flex-wrap: nowrap; white-space: nowrap;" :style="page === 1 ? { opacity: 0.5, cursor: 'not-allowed' } : {}">
+                    <button type="button" @click="if(page > 1) page--" :disabled="page <= 1" style="padding: 10px 16px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); color: var(--navy); transition: all 0.2s; flex-direction: row; flex-wrap: nowrap; white-space: nowrap;" :style="page <= 1 ? { opacity: 0.5, cursor: 'not-allowed' } : {}">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><polyline points="15 18 9 12 15 6"></polyline></svg>
                         Previous
                     </button>
-                    <button type="button" @click="if(page < Math.ceil({{ count($materiPembinaan) }} / perPage)) page++" style="padding: 10px 16px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); color: var(--navy); transition: all 0.2s; flex-direction: row; flex-wrap: nowrap; white-space: nowrap;" :style="page >= Math.ceil({{ count($materiPembinaan) }} / perPage) ? { opacity: 0.5, cursor: 'not-allowed' } : {}">
+                    <button type="button" @click="if(page < Math.ceil(totalRows / perPage)) page++" :disabled="page >= Math.max(1, Math.ceil(totalRows / perPage))" style="padding: 10px 16px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); color: var(--navy); transition: all 0.2s; flex-direction: row; flex-wrap: nowrap; white-space: nowrap;" :style="page >= Math.max(1, Math.ceil(totalRows / perPage)) ? { opacity: 0.5, cursor: 'not-allowed' } : {}">
                         Next
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </button>

@@ -28,7 +28,7 @@
                     </div>
                 </div>
             </div>
-            <a href="https://data.bantulkab.go.id/" target="_blank"
+            <a href="{{ setting('sedata_url', 'https://data.bantulkab.go.id/') }}" target="_blank" rel="noopener noreferrer"
                 style="background: #EB891B; color: #fff; text-decoration: none; padding: 12px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; transition: background 0.2s;"
                 onmouseover="this.style.background='#d27814'" onmouseout="this.style.background='#EB891B'">
                 Buka Sedata Sebantul <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -93,7 +93,7 @@
                         style="margin-top: 14px; font-size: 28px; font-weight: 800; color: var(--navy); line-height: 1;"
                         x-data="countUp({{ $totalData }})" x-text="count">0</div>
                     <div style="margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--muted);">
-                        instansi di Kab. Bantul
+                        instansi di {{ setting('org_wilayah', 'Kab. Bantul') }}
                     </div>
                 </div>
             </div>

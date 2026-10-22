@@ -17,3 +17,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+/dev_scripts
+/storage/debugbar/*.json
+/storage/framework/views/*.php

@@ -22,10 +22,13 @@ class RomantikImport implements ToModel, WithHeadingRow, WithValidation
 
     public function rules(): array
     {
+        $minYear = (int) config('paseban.min_year', 2020);
+        $maxYear = (int) config('paseban.max_year', 2099);
+
         return [
             // unique: relasi 1:1 dengan kegiatan_statistik
             'id_kegiatan'    => 'required|integer|exists:kegiatan_statistik,id|unique:romantik,id_kegiatan',
-            'tahun'          => 'required|integer|min:2020|max:2099',
+            'tahun'          => "required|integer|min:{$minYear}|max:{$maxYear}",
             'status_dinas'   => 'nullable|string|in:belum_diajukan,sudah_diajukan,belum_diperbaiki,sudah_diperbaiki',
             'status_kominfo' => 'nullable|string|in:sedang_diperiksa,disetujui',
             'status_bps'     => 'nullable|string|in:sedang_diperiksa,perlu_perbaikan,disetujui',

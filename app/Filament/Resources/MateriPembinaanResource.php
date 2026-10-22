@@ -5,8 +5,8 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\MateriPembinaanResource\Pages;
 use App\Models\MateriPembinaan;
 use Filament\Forms;
-use Filament\Schemas\Schema;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 
@@ -31,15 +31,6 @@ class MateriPembinaanResource extends Resource
                 Forms\Components\TextInput::make('judul')
                     ->required()
                     ->maxLength(255),
-                Forms\Components\Select::make('jenis')
-                    ->required()
-                    ->options([
-                        'PDF' => 'PDF',
-                        'DOCX' => 'DOCX',
-                        'VIDEO' => 'VIDEO',
-                        'LAINNYA' => 'LAINNYA',
-                    ])
-                    ->default('PDF'),
                 Forms\Components\DatePicker::make('tanggal'),
                 Forms\Components\FileUpload::make('file_path')
                     ->label('Upload File')
@@ -64,9 +55,9 @@ class MateriPembinaanResource extends Resource
                 Tables\Columns\TextColumn::make('judul')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('jenis')
+                    ->label('Tipe')
                     ->badge()
-                    ->alignCenter()
-                    ->searchable(),
+                    ->alignCenter(),
                 Tables\Columns\TextColumn::make('tanggal')
                     ->date('M Y')
                     ->sortable(),

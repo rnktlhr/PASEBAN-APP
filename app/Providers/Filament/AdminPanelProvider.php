@@ -30,7 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->authGuard('admin')
             ->authPasswordBroker('users')
             ->darkMode(false)
-            ->brandName('Paseban Admin')
+            ->brandName(fn () => setting('app_nama', 'Paseban') . ' Admin')
             ->maxContentWidth(\Filament\Support\Enums\Width::Full)
             ->colors([
                 'primary' => Color::Orange,

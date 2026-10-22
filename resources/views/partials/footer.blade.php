@@ -55,7 +55,7 @@
                 Copyright &copy; {{ date('Y') }} {{ setting('org_nama') }} &middot; {{ setting('app_nama', 'PASEBAN') }}
             </div>
             <div style="display: flex; gap: 20px; opacity: .78;">
-                <a href="https://www.instagram.com/bpsbantul?igsh=dDF2Y2x2ZDVpNjdn" target="_blank"
+                <a href="{{ setting('instagram_url', 'https://www.instagram.com/bpsbantul') }}" target="_blank"
                     rel="noopener noreferrer"
                     style="transition: opacity .15s; color: inherit; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;"
                     onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.78'">
@@ -67,7 +67,8 @@
                     </svg>
                     <span style="font-size: 13.5px;">Instagram</span>
                 </a>
-                <a href="#"
+                <a href="{{ setting('twitter_url', '#') }}"
+                    @if(setting('twitter_url', '#') !== '#') target="_blank" rel="noopener noreferrer" @endif
                     style="transition: opacity .15s; color: inherit; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;"
                     onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.78'">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

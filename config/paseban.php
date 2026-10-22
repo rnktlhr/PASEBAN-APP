@@ -32,6 +32,9 @@ return [
 
         // Tautan eksternal
         'pedoman_url'       => [env('PEDOMAN_URL', 'https://bpsbantul.my.canva.site/pss2026'), 'url', 'tautan', 'URL pedoman / materi pembinaan'],
+        'sedata_url'        => [env('SEDATA_URL', 'https://data.bantulkab.go.id/'), 'url', 'tautan', 'URL portal Sedata Sebantul'],
+        'instagram_url'     => [env('PASEBAN_INSTAGRAM_URL', 'https://www.instagram.com/bpsbantul'), 'url', 'tautan', 'URL Instagram resmi'],
+        'twitter_url'       => [env('PASEBAN_TWITTER_URL', '#'), 'string', 'tautan', 'URL Twitter / X resmi'],
     ],
 
     /*
@@ -41,6 +44,14 @@ return [
     */
 
     'settings_cache_key' => 'app_settings',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Keamanan & Proxy
+    |--------------------------------------------------------------------------
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES', '127.0.0.1,REMOTE_ADDR'),
 
     /*
     |--------------------------------------------------------------------------
@@ -93,6 +104,8 @@ return [
     |--------------------------------------------------------------------------
     */
 
+    'min_year' => (int) env('PASEBAN_MIN_YEAR', 2020),
+    'max_year' => (int) env('PASEBAN_MAX_YEAR', 2099),
     'chart_year_range' => (int) env('PASEBAN_CHART_YEAR_RANGE', 5), // Jumlah tahun yang ditampilkan di bar chart
 
 ];

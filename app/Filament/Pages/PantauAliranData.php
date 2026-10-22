@@ -25,6 +25,11 @@ class PantauAliranData extends Page
         return 'Aliran Data (API)';
     }
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
+    }
+
     public static function getNavigationLabel(): string
     {
         return 'Aliran Data';
@@ -37,10 +42,13 @@ class PantauAliranData extends Page
                 ->label('Sinkronisasi Data API')
                 ->icon('heroicon-o-arrow-path')
                 ->color('primary')
+                ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false)
+                ->authorize(fn (): bool => auth()->user()?->isAdmin() ?? false)
                 ->requiresConfirmation()
                 ->modalHeading('Sinkronkan Data dari API Sedata Sebantul?')
                 ->modalDescription('Proses ini akan menarik data indikator terbaru dari seluruh OPD di Sedata Sebantul dan memperbarui jumlah data.')
                 ->action(function () {
+                    abort_unless(auth()->user()?->isAdmin(), 403);
                     \Illuminate\Support\Facades\Artisan::call('app:sync-aliran-stats');
                     \Filament\Notifications\Notification::make()
                         ->title('Sinkronisasi Selesai')
@@ -60,7 +68,9 @@ class PantauAliranData extends Page
         // Ambil dari API Sedata Sebantul
         $options = Cache::remember('api_instansi_list', 3600, function () {
             try {
-                $response = Http::timeout(10)->get(config('services.bantul.api_url') . '/instansi');
+                $response = Http::withOptions(['verify' => (bool) config('services.bantul.verify_ssl', true)])
+                    ->timeout(10)
+                    ->get(config('services.bantul.api_url') . '/instansi');
                 if ($response->successful()) {
                     return collect($response->json('data.result'))
                         ->pluck('instansi_name', 'instansi_cd')
@@ -92,9 +102,11 @@ class PantauAliranData extends Page
         $this->isLoading = true;
 
         try {
-            $response = Http::withoutVerifying()->timeout(15)->get(config('services.bantul.api_url') . '/indikator', [
-                'instansi_code' => $this->dinasId,
-            ]);
+            $response = Http::withOptions(['verify' => (bool) config('services.bantul.verify_ssl', true)])
+                ->timeout(15)
+                ->get(config('services.bantul.api_url') . '/indikator', [
+                    'instansi_code' => $this->dinasId,
+                ]);
 
             if ($response->successful()) {
                 $data = $response->json('data.result');

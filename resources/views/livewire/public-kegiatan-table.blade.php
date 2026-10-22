@@ -79,7 +79,7 @@
                             <td style="padding: 16px; text-align: center; color: var(--muted);">
                                 {{ $kegiatan->firstItem() + $idx }}</td>
                             <td style="padding: 16px; font-weight: 500; color: var(--ink);">
-                                {{ $item->dinas->singkatan ?? '-' }}</td>
+                                {{ $item->dinas->nama ?? '-' }}</td>
                             <td style="padding: 16px; font-weight: 500; color: var(--ink);">{{ $item->nama }}</td>
                             <td style="padding: 16px; text-align: center;">
                                 @php
@@ -114,7 +114,7 @@
                             <div
                                 style="font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; display: flex; gap: 6px;">
                                 <span>#{{ $kegiatan->firstItem() + $idx }}</span> &middot;
-                                <span>{{ $item->dinas->singkatan ?? '-' }}</span>
+                                <span>{{ $item->dinas->nama ?? '-' }}</span>
                             </div>
                             <div style="font-size: 14.5px; font-weight: 700; color: var(--navy); line-height: 1.35;">
                                 {{ $item->nama }}</div>

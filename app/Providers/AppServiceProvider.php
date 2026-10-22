@@ -31,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Http\Middleware\TrustProxies::at(
+            config('paseban.trusted_proxies', '127.0.0.1,REMOTE_ADDR')
+        );
+
         if (! $this->app->environment('local')) {
             URL::forceScheme('https');
         }

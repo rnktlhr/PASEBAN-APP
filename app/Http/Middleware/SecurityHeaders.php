@@ -35,18 +35,20 @@ class SecurityHeaders
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net",
             "font-src 'self' https://fonts.gstatic.com https://fonts.bunny.net",
-            "img-src 'self' data: blob: https://ui-avatars.com",
+            "img-src 'self' data: blob: https://ui-avatars.com https://api.dicebear.com",
             "connect-src 'self' https://cdn.jsdelivr.net",
             "frame-ancestors 'self'",
         ];
 
-        // Always allow Vite dev server (localhost) to prevent CSP issues during local development
-        $viteHosts = "http://localhost:5173 http://127.0.0.1:5173";
-        $viteWs = "ws://localhost:5173 ws://127.0.0.1:5173";
-        $csp[1] .= " " . $viteHosts;
-        $csp[2] .= " " . $viteHosts;
-        $csp[4] .= " " . $viteHosts;
-        $csp[5] .= " " . $viteHosts . " " . $viteWs;
+        // Allow Vite dev server (localhost) only during local development
+        if (app()->environment('local')) {
+            $viteHosts = "http://localhost:5173 http://127.0.0.1:5173";
+            $viteWs = "ws://localhost:5173 ws://127.0.0.1:5173";
+            $csp[1] .= " " . $viteHosts;
+            $csp[2] .= " " . $viteHosts;
+            $csp[4] .= " " . $viteHosts;
+            $csp[5] .= " " . $viteHosts . " " . $viteWs;
+        }
 
         $response->headers->set('Content-Security-Policy', implode('; ', $csp));
 

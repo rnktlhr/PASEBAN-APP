@@ -84,10 +84,10 @@
         </div>
 
         <select class="styled-select" wire:model.live="id_dinas"
-            style="padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; background: #fff; min-width: 180px; height: 38px; color: var(--ink);">
+            style="padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; background: #fff; min-width: 180px; max-width: 280px; height: 38px; color: var(--ink);">
             <option value="">Semua OPD</option>
             @foreach($dinasList as $d)
-                <option value="{{ $d->id }}">{{ $d->singkatan }}</option>
+                <option value="{{ $d->id }}">{{ $d->nama }}</option>
             @endforeach
         </select>
 
@@ -165,7 +165,7 @@
                                 style="padding: 14px 16px; font-weight: 600; color: var(--navy); position: sticky; left: 50px; background: #fff; z-index: 1; vertical-align: middle;">
                                 {{ $monev->kegiatanStatistik->nama ?? '-' }}</td>
                             <td style="padding: 14px 16px; color: var(--ink); vertical-align: middle;">
-                                {{ $monev->kegiatanStatistik->dinas->singkatan ?? '-' }}</td>
+                                {{ $monev->kegiatanStatistik->dinas->nama ?? '-' }}</td>
                             <td style="padding: 14px 16px; text-align: center; vertical-align: middle;">
                                 <span
                                     style="display: inline-block; width: 115px; text-align: center; padding: 4px 0; border-radius: 999px; font-size: 11px; font-weight: 600; color: {{ $statusEnum?->cssColor() ?? 'var(--muted)' }}; background: {{ $statusEnum?->cssBgColor() ?? '#f5f5f5' }};">
@@ -222,7 +222,7 @@
                             <div
                                 style="font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; display: flex; gap: 6px;">
                                 <span>#{{ $idx + 1 }}</span> &middot;
-                                <span>{{ $monev->kegiatanStatistik->dinas->singkatan ?? '-' }}</span>
+                                <span>{{ $monev->kegiatanStatistik->dinas->nama ?? '-' }}</span>
                             </div>
                             <div style="font-size: 14.5px; font-weight: 700; color: var(--navy); line-height: 1.35;">
                                 {{ $monev->kegiatanStatistik->nama ?? '-' }}</div>

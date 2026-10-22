@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class KegiatanStatistik extends Model
 {
     use LogsActivity;
-
     use SoftDeletes;
 
     protected $table = 'kegiatan_statistik';
@@ -22,6 +21,21 @@ class KegiatanStatistik extends Model
         'jenis',
         'tahun',
     ];
+
+    protected static function booted(): void
+    {
+        static::created(function (self $kegiatan): void {
+            $kegiatan->romantik()->firstOrCreate(
+                ['id_kegiatan' => $kegiatan->id],
+                [
+                    'tahun' => $kegiatan->tahun ?? (int) date('Y'),
+                    'status_dinas' => 'belum_diajukan',
+                    'status_kominfo' => 'sedang_diperiksa',
+                    'status_bps' => 'sedang_diperiksa',
+                ]
+            );
+        });
+    }
 
     public function dinas(): BelongsTo
     {
