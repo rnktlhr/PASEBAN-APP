@@ -21,11 +21,7 @@ class ListMetadata extends ListRecords {
                 ->authorize(fn (): bool => auth()->user()?->isAdmin() ?? false)
                 ->action(function () {
                     abort_unless(auth()->user()?->isAdmin(), 403);
-                    $headers = "id_romantik,jenis,tahun,status_dinas,status_kominfo,status_bps\n";
-                    $sample = '1,kegiatan,' . date('Y') . ",belum_menyusun,belum_diajukan,sedang_diperiksa\n";
-                    return response()->streamDownload(function () use ($headers, $sample) {
-                        echo $headers . $sample;
-                    }, 'template_import_metadata.csv', ['Content-Type' => 'text/csv']);
+                    return \App\Support\ImportTemplate::metadata();
                 }),
             Action::make('import')
                 ->label(__('messages.import.import_excel'))
@@ -45,13 +41,11 @@ class ListMetadata extends ListRecords {
                     abort_unless(auth()->user()?->isAdmin(), 403);
                     try {
                         $filePath = Storage::disk('local')->path($data['file']);
-                        Excel::import(new MetadataImport, $filePath);
+                        $importer = new MetadataImport;
+                        Excel::import(new \App\Imports\FirstSheetOnly($importer), $filePath);
                         Storage::disk('local')->delete($data['file']);
-                        
-                        \Filament\Notifications\Notification::make()
-                            ->title(__('messages.import.success'))
-                            ->success()
-                            ->send();
+
+                        \App\Support\ImportSummary::send($importer->savedCount(), $importer->skippedRows());
                     } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
                         Storage::disk('local')->delete($data['file']);
                         $failures = $e->failures();

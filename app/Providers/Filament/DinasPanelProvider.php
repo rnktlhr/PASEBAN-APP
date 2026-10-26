@@ -87,7 +87,7 @@ class DinasPanelProvider extends PanelProvider
                         : 'Bappeda';
 
                     return \Illuminate\Support\Facades\Blade::render('
-                        <div style="margin-bottom: 16px; padding: 12px 16px; border-radius: 10px; background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59; font-size: 13.5px; display: flex; align-items: center; gap: 10px;">
+                        <div style="margin: 24px 0 16px; padding: 12px 16px; border-radius: 10px; background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59; font-size: 13.5px; display: flex; align-items: center; gap: 10px;">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: #0d9488;">
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <line x1="12" y1="16" x2="12" y2="12"></line>

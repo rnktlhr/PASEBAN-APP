@@ -2,36 +2,29 @@
 
 namespace App\Imports;
 
-use App\Models\Romantik;
-use Maatwebsite\Excel\Concerns\ToModel;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Concerns\WithValidation;
+use App\Models\KegiatanStatistik;
+use Illuminate\Support\Collection;
 
-class RomantikImport implements ToModel, WithHeadingRow, WithValidation
+/**
+ * Template: Kode Instansi | Nama OPD | Judul Kegiatan | Tahun | Status Dinas | Status Kominfo | Status BPS
+ */
+class RomantikImport extends StatusImport
 {
-    public function model(array $row)
+    protected function statusColumns(): array
     {
-        return new Romantik([
-            'id_kegiatan'    => $row['id_kegiatan'],
-            'tahun'          => $row['tahun'],
-            'status_dinas'   => $row['status_dinas'] ?? 'belum_diajukan',
-            'status_kominfo' => $row['status_kominfo'] ?? 'sedang_diperiksa',
-            'status_bps'     => $row['status_bps'] ?? 'sedang_diperiksa',
-        ]);
+        return [
+            'status_dinas' => ['belum_diajukan', 'sudah_diajukan', 'belum_diperbaiki', 'sudah_diperbaiki'],
+            'status_kominfo' => ['sedang_diperiksa', 'disetujui'],
+            'status_bps' => ['sedang_diperiksa', 'perlu_perbaikan', 'disetujui'],
+        ];
     }
 
-    public function rules(): array
+    protected function apply(KegiatanStatistik $kegiatan, array $changes, Collection $row): ?string
     {
-        $minYear = (int) config('paseban.min_year', 2020);
-        $maxYear = (int) config('paseban.max_year', 2099);
+        // Romantik normalnya sudah ada (dibuat otomatis); firstOrCreate untuk data lama yang belum punya.
+        $romantik = $kegiatan->romantik()->firstOrCreate([], ['tahun' => $kegiatan->tahun]);
+        $romantik->update($changes);
 
-        return [
-            // unique: relasi 1:1 dengan kegiatan_statistik
-            'id_kegiatan'    => 'required|integer|exists:kegiatan_statistik,id|unique:romantik,id_kegiatan',
-            'tahun'          => "required|integer|min:{$minYear}|max:{$maxYear}",
-            'status_dinas'   => 'nullable|string|in:belum_diajukan,sudah_diajukan,belum_diperbaiki,sudah_diperbaiki',
-            'status_kominfo' => 'nullable|string|in:sedang_diperiksa,disetujui',
-            'status_bps'     => 'nullable|string|in:sedang_diperiksa,perlu_perbaikan,disetujui',
-        ];
+        return null;
     }
 }

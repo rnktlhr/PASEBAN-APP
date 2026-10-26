@@ -36,8 +36,10 @@ class SecurityHeaders
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net",
             "font-src 'self' https://fonts.gstatic.com https://fonts.bunny.net",
             "img-src 'self' data: blob: https://ui-avatars.com https://api.dicebear.com",
-            "connect-src 'self' https://cdn.jsdelivr.net",
+            "connect-src 'self' blob: https://cdn.jsdelivr.net",
             "frame-ancestors 'self'",
+            // FilePond (upload Filament) membuat pratinjau gambar lewat Web Worker dari URL blob:
+            "worker-src 'self' blob:",
         ];
 
         // Allow Vite dev server (localhost) only during local development

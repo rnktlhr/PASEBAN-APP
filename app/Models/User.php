@@ -117,16 +117,12 @@ class User extends Authenticatable implements HasName, FilamentUser, HasTenants,
      */
     public function getTenants(Panel $panel): array|Collection
     {
+        // Kominfo/Bappeda cukup di panel dinasnya sendiri: resource Romantik/Metadata/Kegiatan
+        // tidak di-scope per tenant, sehingga data semua dinas tetap terlihat lewat filter tabel.
         if ($this->hasRole(Role::KOMINFO, Role::BAPPEDA)) {
             $defaultTenant = $this->getDefaultTenant($panel);
 
-            if ($defaultTenant) {
-                return Dinas::orderByRaw('id = ? DESC', [$defaultTenant->id])
-                    ->orderBy('nama')
-                    ->get();
-            }
-
-            return Dinas::orderBy('nama')->get();
+            return $defaultTenant ? collect([$defaultTenant]) : collect();
         }
 
         if ($this->dinas) {
@@ -143,7 +139,9 @@ class User extends Authenticatable implements HasName, FilamentUser, HasTenants,
     public function canAccessTenant(Model $tenant): bool
     {
         if ($this->hasRole(Role::KOMINFO, Role::BAPPEDA)) {
-            return true;
+            $defaultTenant = $this->getDefaultTenant(filament()->getCurrentPanel());
+
+            return $defaultTenant && (int) $defaultTenant->id === (int) $tenant->id;
         }
 
         return (int) $this->id_dinas === (int) $tenant->id;

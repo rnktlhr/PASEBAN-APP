@@ -25,11 +25,7 @@ class ListKegiatanStatistik extends ListRecords
                 ->authorize(fn (): bool => auth()->user()?->isAdmin() ?? false)
                 ->action(function () {
                     abort_unless(auth()->user()?->isAdmin(), 403);
-                    $headers = "kode_instansi,nama_dinas,nama,jenis,tahun\n";
-                    $sample = '11000,Dinas Sosial,Survei Penduduk,survei,' . date('Y') . "\n";
-                    return response()->streamDownload(function () use ($headers, $sample) {
-                        echo $headers . $sample;
-                    }, 'template_import_kegiatan.csv', ['Content-Type' => 'text/csv']);
+                    return \App\Support\ImportTemplate::kegiatan();
                 }),
             Action::make('import')
                 ->label(__('messages.import.import_excel'))
@@ -54,13 +50,11 @@ class ListKegiatanStatistik extends ListRecords
                     abort_unless(auth()->user()?->isAdmin(), 403);
                     try {
                         $filePath = Storage::disk('local')->path($data['file']);
-                        Excel::import(new KegiatanStatistikImport($data['tahun']), $filePath);
+                        $importer = new KegiatanStatistikImport($data['tahun']);
+                        Excel::import(new \App\Imports\FirstSheetOnly($importer), $filePath);
                         Storage::disk('local')->delete($data['file']);
 
-                        \Filament\Notifications\Notification::make()
-                            ->title(__('messages.import.success'))
-                            ->success()
-                            ->send();
+                        \App\Support\ImportSummary::send($importer->savedCount(), $importer->skippedRows());
                     } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
                         Storage::disk('local')->delete($data['file']);
                         $failures = $e->failures();

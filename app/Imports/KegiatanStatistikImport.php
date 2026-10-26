@@ -4,17 +4,27 @@ namespace App\Imports;
 
 use App\Models\Dinas;
 use App\Models\KegiatanStatistik;
+use App\Support\DinasMatcher;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithStartRow;
 
 class KegiatanStatistikImport implements ToCollection, WithStartRow
 {
+
     protected int $tahun;
+
+    protected DinasMatcher $matcher;
+
+    protected int $saved = 0;
+
+    /** @var array<int, string> nomor baris di Excel => alasan dilewati */
+    protected array $skipped = [];
 
     public function __construct($tahun = null)
     {
         $this->tahun = (int) ($tahun ?? date('Y'));
+        $this->matcher = new DinasMatcher;
     }
 
     public function startRow(): int
@@ -24,7 +34,8 @@ class KegiatanStatistikImport implements ToCollection, WithStartRow
 
     public function collection(Collection $rows)
     {
-        foreach ($rows as $row) {
+        foreach ($rows->values() as $index => $row) {
+            $excelRow = $index + $this->startRow();
             $cells = collect($row)->map(fn ($v) => trim((string) $v))->all();
 
             if (empty(array_filter($cells, fn ($v) => $v !== ''))) {
@@ -34,17 +45,23 @@ class KegiatanStatistikImport implements ToCollection, WithStartRow
             [$dinasIdentifier, $fallbackDinasName, $namaKegiatan, $caraPengumpulan, $tahunRow] = $this->parseRow($cells);
 
             if ($namaKegiatan === '') {
+                $this->skipped[$excelRow] = 'judul kegiatan kosong';
                 continue;
             }
 
             $jenis = $this->resolveJenis($caraPengumpulan);
-            $tahun = is_numeric($tahunRow) && (int) $tahunRow >= 2000 ? (int) $tahunRow : $this->tahun;
-
-            $dinas = $this->resolveDinas($dinasIdentifier, $fallbackDinasName);
-
-            if (! $dinas) {
+            if (! $jenis) {
+                $this->skipped[$excelRow] = "cara pengumpulan \"{$caraPengumpulan}\" tidak dikenali (gunakan 1, 2, atau 3)";
                 continue;
             }
+
+            $dinas = $this->resolveDinas($dinasIdentifier, $fallbackDinasName);
+            if (! $dinas) {
+                $this->skipped[$excelRow] = "unit kerja \"{$dinasIdentifier}\" tidak ditemukan di data Dinas/OPD";
+                continue;
+            }
+
+            $tahun = is_numeric($tahunRow) && (int) $tahunRow >= 2000 ? (int) $tahunRow : $this->tahun;
 
             KegiatanStatistik::updateOrCreate([
                 'id_dinas' => $dinas->id,
@@ -53,14 +70,26 @@ class KegiatanStatistikImport implements ToCollection, WithStartRow
             ], [
                 'jenis' => $jenis,
             ]);
+            $this->saved++;
         }
+    }
+
+    public function savedCount(): int
+    {
+        return $this->saved;
+    }
+
+    /** @return array<int, string> */
+    public function skippedRows(): array
+    {
+        return $this->skipped;
     }
 
     /**
      * Mendukung:
      * 1. Template 5 kolom: kode_instansi, nama_dinas, nama, jenis, tahun
      * 2. Template 4 kolom: kode_instansi/nama_dinas, nama, jenis, tahun
-     * 3. Spreadsheet lengkap (7+ kolom): [2]=nama_kegiatan, [5]=nama_dinas/kode_instansi, [6]=cara_pengumpulan
+     * 3. Format Identifikasi BPS (7+ kolom): [2]=judul kegiatan, [5]=unit kerja produsen data, [6]=cara pengumpulan
      *
      * @return array{0: string, 1: string, 2: string, 3: string, 4: string}
      */
@@ -74,7 +103,7 @@ class KegiatanStatistikImport implements ToCollection, WithStartRow
         $col5 = $cells[5] ?? '';
         $col6 = $cells[6] ?? '';
 
-        // Format spreadsheet lengkap (7+ kolom di mana kolom ke-6 [index 5] berisi nama/kode dinas)
+        // Format Identifikasi BPS (7+ kolom di mana kolom ke-6 [index 5] berisi unit kerja)
         if ($col5 !== '' && count($cells) >= 6) {
             return [$col5, '', $col2, $col6, ''];
         }
@@ -88,19 +117,28 @@ class KegiatanStatistikImport implements ToCollection, WithStartRow
         return [$col0, '', $col1, $col2, $col3];
     }
 
-    protected function resolveJenis(string $caraPengumpulan): string
+    /**
+     * Kode cara pengumpulan pada form identifikasi BPS: 1 = pendataan lengkap/sensus,
+     * 2 = survei, 3 = kompilasi produk administrasi. Kode 4 (cara lain) belum punya
+     * padanan jenis, sehingga dilaporkan sebagai baris yang dilewati.
+     */
+    protected function resolveJenis(string $caraPengumpulan): ?string
     {
         $raw = strtolower(trim($caraPengumpulan));
 
-        if ($raw === '1' || $raw === 'pendataan_lengkap' || str_contains($raw, 'lengkap')) {
+        if (preg_match('/^1\b/', $raw) || $raw === 'pendataan_lengkap' || str_contains($raw, 'lengkap') || str_contains($raw, 'sensus')) {
             return 'pendataan_lengkap';
         }
 
-        if ($raw === '3' || $raw === 'kompromin' || str_contains($raw, 'kompilasi') || str_contains($raw, 'kompromin')) {
+        if (preg_match('/^2\b/', $raw) || str_contains($raw, 'survei')) {
+            return 'survei';
+        }
+
+        if (preg_match('/^3\b/', $raw) || str_contains($raw, 'kompilasi') || str_contains($raw, 'kompromin')) {
             return 'kompromin';
         }
 
-        return 'survei';
+        return null;
     }
 
     protected function resolveDinas(string $primaryIdentifier, string $fallbackName = ''): ?Dinas
@@ -110,22 +148,6 @@ class KegiatanStatistikImport implements ToCollection, WithStartRow
             return Dinas::find($user->id_dinas);
         }
 
-        return $this->findDinasByCodeOrName($primaryIdentifier)
-            ?? $this->findDinasByCodeOrName($fallbackName);
-    }
-
-    protected function findDinasByCodeOrName(string $identifier): ?Dinas
-    {
-        $identifier = trim($identifier);
-        if ($identifier === '') {
-            return null;
-        }
-
-        return Dinas::where('instansi_code', $identifier)->first()
-            ?? Dinas::whereRaw('LOWER(nama) = ?', [strtolower($identifier)])->first()
-            ?? Dinas::whereRaw('LOWER(singkatan) = ?', [strtolower($identifier)])->first()
-            ?? (! is_numeric($identifier)
-                ? Dinas::where('nama', 'like', '%' . $identifier . '%')->first()
-                : null);
+        return $this->matcher->find($primaryIdentifier) ?? $this->matcher->find($fallbackName);
     }
 }

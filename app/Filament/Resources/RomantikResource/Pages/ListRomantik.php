@@ -21,11 +21,7 @@ class ListRomantik extends ListRecords {
                 ->authorize(fn (): bool => auth()->user()?->isAdmin() ?? false)
                 ->action(function () {
                     abort_unless(auth()->user()?->isAdmin(), 403);
-                    $headers = "id_kegiatan,tahun,status_dinas,status_kominfo,status_bps\n";
-                    $sample = '1,' . date('Y') . ",belum_diajukan,sedang_diperiksa,sedang_diperiksa\n";
-                    return response()->streamDownload(function () use ($headers, $sample) {
-                        echo $headers . $sample;
-                    }, 'template_import_romantik.csv', ['Content-Type' => 'text/csv']);
+                    return \App\Support\ImportTemplate::romantik();
                 }),
             Action::make('import')
                 ->label(__('messages.import.import_excel'))
@@ -45,13 +41,11 @@ class ListRomantik extends ListRecords {
                     abort_unless(auth()->user()?->isAdmin(), 403);
                     try {
                         $filePath = Storage::disk('local')->path($data['file']);
-                        Excel::import(new RomantikImport, $filePath);
+                        $importer = new RomantikImport;
+                        Excel::import(new \App\Imports\FirstSheetOnly($importer), $filePath);
                         Storage::disk('local')->delete($data['file']);
-                        
-                        \Filament\Notifications\Notification::make()
-                            ->title(__('messages.import.success'))
-                            ->success()
-                            ->send();
+
+                        \App\Support\ImportSummary::send($importer->savedCount(), $importer->skippedRows());
                     } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
                         Storage::disk('local')->delete($data['file']);
                         $failures = $e->failures();

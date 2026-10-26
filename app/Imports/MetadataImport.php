@@ -2,38 +2,42 @@
 
 namespace App\Imports;
 
-use App\Models\Metadata;
-use Maatwebsite\Excel\Concerns\ToModel;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Concerns\WithValidation;
+use App\Models\KegiatanStatistik;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
-class MetadataImport implements ToModel, WithHeadingRow, WithValidation
+/**
+ * Template: Kode Instansi | Nama OPD | Judul Kegiatan | Tahun | Jenis Metadata | Status Dinas | Status Kominfo | Status BPS
+ */
+class MetadataImport extends StatusImport
 {
-    public function model(array $row)
+    protected const JENIS = ['kegiatan', 'variabel', 'indikator'];
+
+    protected function statusColumns(): array
     {
-        return new Metadata([
-            'id_romantik'    => $row['id_romantik'],
-            'jenis'          => $row['jenis'],
-            'tahun'          => $row['tahun'],
-            'status_dinas'   => $row['status_dinas'] ?? 'belum_menyusun',
-            'status_kominfo' => $row['status_kominfo'] ?? 'belum_diajukan',
-            'status_bps'     => $row['status_bps'] ?? 'sedang_diperiksa',
-        ]);
+        return [
+            'status_dinas' => ['belum_menyusun', 'sudah_menyusun'],
+            'status_kominfo' => ['belum_diajukan', 'draft', 'submit', 'sudah_diperbaiki', 'disetujui'],
+            'status_bps' => ['sedang_diperiksa', 'perlu_perbaikan', 'disetujui'],
+        ];
     }
 
-    public function rules(): array
+    protected function apply(KegiatanStatistik $kegiatan, array $changes, Collection $row): ?string
     {
-        $minYear = (int) config('paseban.min_year', 2020);
-        $maxYear = (int) config('paseban.max_year', 2099);
+        $rawJenis = trim((string) $row->get('jenis_metadata'));
+        if ($rawJenis !== '') {
+            // Terima "Kegiatan", "Metadata Variabel", dsb.
+            $jenis = Str::of($rawJenis)->lower()->replace('metadata', '')->trim()->value();
+            if (! in_array($jenis, self::JENIS, true)) {
+                return "jenis metadata \"{$rawJenis}\" tidak valid (Kegiatan/Variabel/Indikator)";
+            }
+            $changes['jenis'] = $jenis;
+        }
 
-        return [
-            // unique: relasi 1:1 dengan romantik
-            'id_romantik'    => 'required|integer|exists:romantik,id|unique:metadata,id_romantik',
-            'jenis'          => 'required|string|in:kegiatan,variabel,indikator',
-            'tahun'          => "required|integer|min:{$minYear}|max:{$maxYear}",
-            'status_dinas'   => 'nullable|string|in:belum_menyusun,sudah_menyusun',
-            'status_kominfo' => 'nullable|string|in:belum_diajukan,draft,submit,sudah_diperbaiki,disetujui',
-            'status_bps'     => 'nullable|string|in:sedang_diperiksa,perlu_perbaikan,disetujui',
-        ];
+        $romantik = $kegiatan->romantik()->firstOrCreate([], ['tahun' => $kegiatan->tahun]);
+        $metadata = $romantik->metadata()->firstOrCreate([], ['jenis' => $changes['jenis'] ?? 'kegiatan', 'tahun' => $kegiatan->tahun]);
+        $metadata->update($changes);
+
+        return null;
     }
 }

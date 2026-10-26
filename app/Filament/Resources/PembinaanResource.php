@@ -34,7 +34,7 @@ class PembinaanResource extends Resource
             Forms\Components\FileUpload::make('file_absensi')
                 ->label('Upload Absensi (CSV/Spreadsheet)')
                 ->acceptedFileTypes(['text/csv', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
-                ->helperText('Kolom CSV: kode_instansi (opsional), nama_dinas, hadir (ya/tidak). Contoh: "Dinas Sosial, ya"')
+                ->helperText('Gunakan file dari tombol "Download Template Absensi" di halaman Sesi Pembinaan: kolom Kode Instansi, Nama OPD, Hadir (Ya/Tidak).')
                 ->maxSize(5120)
                 ->disk('local')
                 ->directory('absensi')

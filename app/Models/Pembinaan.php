@@ -54,7 +54,7 @@ class Pembinaan extends Model
         }
 
         try {
-            Excel::import(new KehadiranPembinaanImport($this), $fullPath);
+            Excel::import(new \App\Imports\FirstSheetOnly(new KehadiranPembinaanImport($this)), $fullPath);
         } catch (Throwable $e) {
             Log::warning('Gagal mengimpor file absensi pembinaan: ' . $e->getMessage());
         }

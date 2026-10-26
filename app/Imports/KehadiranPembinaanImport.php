@@ -5,11 +5,15 @@ namespace App\Imports;
 use App\Models\Dinas;
 use App\Models\KehadiranPembinaan;
 use App\Models\Pembinaan;
+use App\Support\DinasMatcher;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
 
 class KehadiranPembinaanImport implements ToCollection
 {
+
+    protected ?DinasMatcher $matcher = null;
+
     public function __construct(protected Pembinaan $pembinaan)
     {
     }
@@ -54,7 +58,7 @@ class KehadiranPembinaanImport implements ToCollection
         $second = strtolower($cells[1] ?? '');
 
         $headers = [
-            'no', 'nomor', 'id', 'kode', 'kode_instansi', 'instansi_code',
+            'no', 'nomor', 'id', 'kode', 'kode_instansi', 'kode instansi', 'instansi_code',
             'nama_dinas', 'nama dinas', 'dinas', 'opd', 'nama_opd', 'nama opd', 'instansi',
             'hadir', 'status', 'kehadiran',
         ];
@@ -92,17 +96,7 @@ class KehadiranPembinaanImport implements ToCollection
 
     protected function findDinas(string $identifier): ?Dinas
     {
-        $identifier = trim($identifier);
-        if ($identifier === '') {
-            return null;
-        }
-
-        return Dinas::where('instansi_code', $identifier)->first()
-            ?? Dinas::whereRaw('LOWER(nama) = ?', [strtolower($identifier)])->first()
-            ?? Dinas::whereRaw('LOWER(singkatan) = ?', [strtolower($identifier)])->first()
-            ?? (! is_numeric($identifier)
-                ? Dinas::where('nama', 'like', '%' . $identifier . '%')->first()
-                : null);
+        return ($this->matcher ??= new DinasMatcher)->find($identifier);
     }
 
     protected function parseHadir(string $raw): bool
