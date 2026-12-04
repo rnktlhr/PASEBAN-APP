@@ -1,6 +1,30 @@
 # PASEBAN APP - Deployment Guide
 
-Aplikasi PASEBAN (Platform Terpadu BPS Kabupaten Bantul) dibangun menggunakan Laravel dan Filament. Berikut adalah checklist penting saat melakukan *deployment* ke *server production*.
+PASEBAN (Pemantauan dan Pendampingan Statistik Sektoral Bantul) adalah aplikasi BPS Kabupaten Bantul yang dibangun dengan Laravel 13 dan Filament 4. Berikut langkah instalasi dan checklist penting saat *deployment* ke *server production*.
+
+## Kebutuhan Server
+
+- PHP 8.3 atau lebih baru (ekstensi umum Laravel: `mbstring`, `openssl`, `pdo_mysql`, `zip`, `gd`, `intl`, `fileinfo`)
+- Composer 2
+- Node.js 20+ dan npm (untuk membangun aset tampilan)
+- MySQL 8
+
+## Langkah Instalasi
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+cp .env.example .env
+php artisan key:generate
+```
+
+Lalu isi `.env` (lihat checklist di bawah), kemudian:
+
+```bash
+php artisan migrate --seed
+php artisan storage:link
+```
 
 ## Checklist Deployment (Production)
 
@@ -20,16 +44,24 @@ Pastikan konfigurasi di file `.env` di server telah disesuaikan:
    SESSION_SECURE_COOKIE=true
    ```
 
-3. **Generate App Key:**
-   Jalankan perintah berikut untuk mengamankan enkripsi data:
-   ```bash
-   php artisan key:generate
+3. **Database:**
+   Isi `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` sesuai server.
+
+4. **Data Awal (Seeder):**
+   Seeder membuat akun Admin BPS, Diskominfo, Bappeda, dan satu akun untuk setiap Dinas/OPD. Sebelum menjalankan `php artisan migrate --seed`, isi:
+   ```env
+   SEED_DEFAULT_PASSWORD=isi-password-awal-yang-kuat
+   SEED_EMAIL_DOMAIN=bpsbantul.com
+   ```
+   Seeder akan berhenti dengan pesan error bila `SEED_DEFAULT_PASSWORD` kosong. Email akun berformat `admin@<SEED_EMAIL_DOMAIN>` untuk Admin BPS dan `<slug-dinas>@<SEED_EMAIL_DOMAIN>` untuk akun lainnya.
+   > **PENTING:** Semua akun memakai password awal yang sama. **Segera ganti password** setiap akun setelah login pertama, lalu kosongkan kembali `SEED_DEFAULT_PASSWORD` di `.env`.
+
+5. **API Sedata Sebantul (menu Aliran Data):**
+   ```env
+   API_BANTUL_BASE_URL=https://data.bantulkab.go.id/api
    ```
 
-4. **Peringatan Seeder:**
-   Setelah menjalankan `php artisan migrate --seed`, pastikan Anda **segera mengganti password** default untuk akun Superadmin (`admin_bps`) dan akun-akun OPD melalui panel admin. Default password yang ada di seeder tidak aman untuk digunakan di production.
-
-5. **Optimasi Cache:**
+6. **Optimasi Cache:**
    Jalankan perintah berikut untuk mempercepat performa aplikasi di *production*:
    ```bash
    php artisan optimize
@@ -37,10 +69,19 @@ Pastikan konfigurasi di file `.env` di server telah disesuaikan:
    php artisan filament:optimize
    ```
 
-6. **Storage Link:**
-   Pastikan folder penyimpanan terhubung agar file unggahan bisa diakses secara publik (khusus berita acara):
+7. **Storage Link:**
+   Pastikan folder penyimpanan terhubung agar file unggahan (berita acara, materi pembinaan, gambar kegiatan pendampingan) bisa diakses publik:
    ```bash
    php artisan storage:link
    ```
 
+## Pembaruan Aplikasi
 
+Setiap kali menarik versi baru dari repository:
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan optimize
+```
