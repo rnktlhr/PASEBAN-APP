@@ -3,13 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\JenisKegiatan;
-use App\Enums\JenisMetadata;
 use App\Enums\StatusDinas;
-use App\Enums\StatusKominfo;
 use App\Models\KegiatanStatistik;
 use App\Models\Metadata;
 use App\Models\Romantik;
 use App\Services\DashboardService;
+use App\Support\RekapMetadata;
 use Illuminate\Http\Request;
 
 class DashboardApiController extends Controller
@@ -56,13 +55,8 @@ class DashboardApiController extends Controller
         }
 
         if ($type === 'metadata') {
-            $meta = Metadata::where('tahun', $year)->where('jenis', JenisMetadata::KEGIATAN->value);
-            $total = $meta->count();
-            $done = (clone $meta)->whereIn('status_kominfo', StatusKominfo::completedValues())->count();
-            $draft = (clone $meta)->where('status_kominfo', StatusKominfo::DRAFT->value)->count();
-            $belum = $total - $done - $draft;
-            $pct = $total > 0 ? round($done / $total * 100) : 0;
-            return response()->json(['done' => $done, 'draft' => $draft, 'belum' => $belum, 'pct' => $pct]);
+            $meta = RekapMetadata::hitung($year)['semua'];
+            return response()->json(['done' => $meta['sudah'], 'belum' => $meta['belum'], 'pct' => $meta['pct']]);
         }
 
         if ($type === 'aliran') {
@@ -126,25 +120,12 @@ class DashboardApiController extends Controller
                 ];
             });
         } elseif ($type === 'metadata') {
-            if ($status === 'done') {
-                $title = "Rincian Metadata Kegiatan ($year) - Sudah Menyusun";
-            } elseif ($status === 'draft') {
-                $title = "Rincian Metadata Kegiatan ($year) - Draft";
-            } else {
-                $title = "Rincian Metadata Kegiatan ($year) - Belum Menyusun";
-            }
+            $title = "Rincian Metadata ($year) - ".($status === 'done' ? 'Sudah Menyusun' : 'Belum Menyusun');
 
-            $query = Metadata::with('kegiatanStatistik.dinas')->where('tahun', $year)->where('jenis', JenisMetadata::KEGIATAN->value);
-            if ($status === 'done') {
-                $query->whereIn('status_kominfo', StatusKominfo::completedValues());
-            } elseif ($status === 'draft') {
-                $query->where('status_kominfo', StatusKominfo::DRAFT->value);
-            } else {
-                $query->whereNotIn('status_kominfo', StatusKominfo::completedValues())
-                      ->where('status_kominfo', '!=', StatusKominfo::DRAFT->value);
-            }
+            $query = Metadata::with('kegiatanStatistik.dinas')->where('tahun', $year);
+            $status === 'done' ? RekapMetadata::sudahMenyusun($query) : RekapMetadata::belumMenyusun($query);
             $items = $query->get()->map(function($item) {
-                $enum = StatusKominfo::tryFrom($item->status_kominfo);
+                $enum = $item->status_dinas instanceof StatusDinas ? $item->status_dinas : StatusDinas::tryFrom((string) $item->status_dinas);
                 return [
                     'kegiatan' => $item->kegiatanStatistik->nama ?? '-',
                     'dinas' => $item->kegiatanStatistik->dinas->nama ?? '-',

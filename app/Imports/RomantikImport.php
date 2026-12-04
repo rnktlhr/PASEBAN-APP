@@ -14,8 +14,8 @@ class RomantikImport extends StatusImport
     {
         return [
             'status_dinas' => ['belum_diajukan', 'sudah_diajukan', 'belum_diperbaiki', 'sudah_diperbaiki'],
-            'status_kominfo' => ['sedang_diperiksa', 'disetujui'],
-            'status_bps' => ['sedang_diperiksa', 'perlu_perbaikan', 'disetujui'],
+            'status_kominfo' => ['belum_diperiksa', 'sedang_diperiksa', 'disetujui'],
+            'status_bps' => ['belum_diperiksa', 'sedang_diperiksa', 'perlu_perbaikan', 'disetujui'],
         ];
     }
 

@@ -23,14 +23,14 @@ class ImportTemplate
 
     protected const STATUS_ROMANTIK = [
         'status_dinas' => ['Belum Diajukan', 'Sudah Diajukan', 'Belum Diperbaiki', 'Sudah Diperbaiki'],
-        'status_kominfo' => ['Sedang Diperiksa', 'Disetujui'],
-        'status_bps' => ['Sedang Diperiksa', 'Perlu Perbaikan', 'Disetujui'],
+        'status_kominfo' => ['Belum Diperiksa', 'Sedang Diperiksa', 'Disetujui'],
+        'status_bps' => ['Belum Diperiksa', 'Sedang Diperiksa', 'Perlu Perbaikan', 'Disetujui'],
     ];
 
     protected const STATUS_METADATA = [
         'status_dinas' => ['Belum Menyusun', 'Sudah Menyusun'],
-        'status_kominfo' => ['Belum Diajukan', 'Draft', 'Submit', 'Sudah Diperbaiki', 'Disetujui'],
-        'status_bps' => ['Sedang Diperiksa', 'Perlu Perbaikan', 'Disetujui'],
+        'status_kominfo' => ['Belum Diajukan', 'Disetujui', 'Draft', 'Submit', 'Sudah Diperbaiki'],
+        'status_bps' => ['Belum Diperiksa', 'Sedang Diperiksa', 'Perlu Perbaikan', 'Disetujui'],
     ];
 
     /** Format sama dengan file "Identifikasi Kegiatan Statistik Sektoral OPD Bantul" dari BPS. */

@@ -30,8 +30,8 @@ class KegiatanStatistik extends Model
                 [
                     'tahun' => $kegiatan->tahun ?? (int) date('Y'),
                     'status_dinas' => 'belum_diajukan',
-                    'status_kominfo' => 'sedang_diperiksa',
-                    'status_bps' => 'sedang_diperiksa',
+                    'status_kominfo' => 'belum_diperiksa',
+                    'status_bps' => 'belum_diperiksa',
                 ]
             );
         });

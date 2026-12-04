@@ -7,7 +7,6 @@
                 'id' => 'kegiatan',
                 'title' => 'Metadata Kegiatan',
                 'sudah' => $metaKegiatanDone,
-                'draft' => $metaKegiatanDraft,
                 'belum' => $metaKegiatanBelum,
                 'pct' => $pctKegiatan,
             ],
@@ -15,7 +14,6 @@
                 'id' => 'variabel',
                 'title' => 'Metadata Variabel',
                 'sudah' => $metaVariabelDone,
-                'draft' => $metaVariabelDraft,
                 'belum' => $metaVariabelBelum,
                 'pct' => $pctVariabel,
             ],
@@ -23,7 +21,6 @@
                 'id' => 'indikator',
                 'title' => 'Metadata Indikator',
                 'sudah' => $metaIndikatorDone,
-                'draft' => $metaIndikatorDraft,
                 'belum' => $metaIndikatorBelum,
                 'pct' => $pctIndikator,
             ]
@@ -44,9 +41,7 @@
                     style="background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; --delay: {{ $index * 100 }}ms;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                         <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--navy);">{{ $card['title'] }}</h3>
-                        <span class="mono"
-                            style="font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .5px;">TAHUN
-                            {{ $tahun }}</span>
+                        <span class="tahun-grafik">Tahun {{ $tahun }}</span>
                     </div>
 
                     <div
@@ -63,10 +58,6 @@
                             onclick="document.querySelector('[name=jenis]').value = '{{ $card['id'] }}'; document.getElementById('filter-form').submit();">
                             <span style="width: 12px; height: 12px; border-radius: 3px; background: #002B6A;"></span>Sudah
                             menyusun
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 6px; cursor: pointer;"
-                            onclick="document.querySelector('[name=jenis]').value = '{{ $card['id'] }}'; document.getElementById('filter-form').submit();">
-                            <span style="width: 12px; height: 12px; border-radius: 3px; background: #94a3b8;"></span>Draft
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; cursor: pointer;"
                             onclick="document.querySelector('[name=jenis]').value = '{{ $card['id'] }}'; document.getElementById('filter-form').submit();">
@@ -95,15 +86,15 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const cards = [
-                { id: 'kegiatan', sudah: {{ $metaKegiatanDone }}, draft: {{ $metaKegiatanDraft }}, belum: {{ $metaKegiatanBelum }}, pct: {{ $pctKegiatan }} },
-                { id: 'variabel', sudah: {{ $metaVariabelDone }}, draft: {{ $metaVariabelDraft }}, belum: {{ $metaVariabelBelum }}, pct: {{ $pctVariabel }} },
-                { id: 'indikator', sudah: {{ $metaIndikatorDone }}, draft: {{ $metaIndikatorDraft }}, belum: {{ $metaIndikatorBelum }}, pct: {{ $pctIndikator }} }
+                { id: 'kegiatan', sudah: {{ $metaKegiatanDone }}, belum: {{ $metaKegiatanBelum }}, pct: {{ $pctKegiatan }} },
+                { id: 'variabel', sudah: {{ $metaVariabelDone }}, belum: {{ $metaVariabelBelum }}, pct: {{ $pctVariabel }} },
+                { id: 'indikator', sudah: {{ $metaIndikatorDone }}, belum: {{ $metaIndikatorBelum }}, pct: {{ $pctIndikator }} }
             ];
 
             cards.forEach(card => {
                 const options = {
-                    series: [card.sudah, card.draft, card.belum],
-                    labels: ['Sudah menyusun', 'Draft', 'Belum menyusun'],
+                    series: [card.sudah, card.belum],
+                    labels: ['Sudah menyusun', 'Belum menyusun'],
                     chart: {
                         type: 'donut',
                         height: 260,
@@ -115,7 +106,7 @@
                             dynamicAnimation: { enabled: true, speed: 350 }
                         }
                     },
-                    colors: ['#002B6A', '#94a3b8', '#EB891B'],
+                    colors: ['#002B6A', '#EB891B'],
                     plotOptions: {
                         pie: {
                             donut: {
@@ -123,7 +114,7 @@
                                 labels: {
                                     show: true,
                                     name: { show: true, color: '#6B6560', fontSize: '8.5px', fontWeight: 600, fontFamily: 'Inter', offsetY: 22 },
-                                    value: { show: true, color: '#EB891B', fontSize: '28px', fontWeight: 800, fontFamily: 'JetBrains Mono', offsetY: -10 },
+                                    value: { show: true, color: '#EB891B', fontSize: '28px', fontWeight: 800, fontFamily: 'Inter', offsetY: -10 },
                                     total: {
                                         show: true,
                                         showAlways: true,

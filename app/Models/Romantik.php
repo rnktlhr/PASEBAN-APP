@@ -33,7 +33,7 @@ class Romantik extends Model
                     'tahun' => $romantik->tahun ?? (int) date('Y'),
                     'status_dinas' => 'belum_menyusun',
                     'status_kominfo' => 'belum_diajukan',
-                    'status_bps' => 'sedang_diperiksa',
+                    'status_bps' => 'belum_diperiksa',
                 ]
             );
         });

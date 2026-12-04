@@ -12,6 +12,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ListKegiatanStatistik extends ListRecords
 {
+    use \App\Filament\Resources\Concerns\HasTabKegiatanBappeda;
     protected static string $resource = KegiatanStatistikResource::class;
 
     protected function getHeaderActions(): array

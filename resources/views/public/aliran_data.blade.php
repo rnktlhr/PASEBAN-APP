@@ -173,7 +173,7 @@
                             <span style="width: 10px; height: 10px; border-radius: 3px; background: #002B6A; flex-shrink: 0;"></span>
                             <div>
                                 <div style="font-size: 12px; color: var(--muted); font-weight: 600;">Sudah Tayang</div>
-                                <div style="font-size: 16px; font-weight: 800; color: #002B6A; font-family: 'JetBrains Mono', monospace;">
+                                <div style="font-size: 16px; font-weight: 800; color: #002B6A; font-family: 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums;">
                                     {{ $sudahTayang }} <span style="font-size: 12px; font-weight: 600; color: var(--muted);">({{ $pctTayang }}%)</span>
                                 </div>
                             </div>
@@ -183,7 +183,7 @@
                             <span style="width: 10px; height: 10px; border-radius: 3px; background: #EB891B; flex-shrink: 0;"></span>
                             <div>
                                 <div style="font-size: 12px; color: var(--muted); font-weight: 600;">Belum Tayang</div>
-                                <div style="font-size: 16px; font-weight: 800; color: var(--muted); font-family: 'JetBrains Mono', monospace;">
+                                <div style="font-size: 16px; font-weight: 800; color: var(--muted); font-family: 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums;">
                                     {{ $belumTayang }} <span style="font-size: 12px; font-weight: 600; color: var(--muted);">({{ $pctBelum }}%)</span>
                                 </div>
                             </div>
@@ -220,7 +220,7 @@
                                     <span style="font-size: 13.5px; font-weight: 600; color: var(--navy);" title="{{ $namaDinas }}">
                                         {{ $namaDinas }}
                                     </span>
-                                    <span style="font-size: 13px; font-weight: 800; color: #002B6A; font-family: 'JetBrains Mono', monospace; flex-shrink: 0; margin-left: 12px;">
+                                    <span style="font-size: 13px; font-weight: 800; color: #002B6A; font-family: 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums; flex-shrink: 0; margin-left: 12px;">
                                         {{ number_format($jumlah, 0, ',', '.') }} <span style="font-size: 11px; font-weight: 500; color: var(--muted);">data</span>
                                     </span>
                                 </div>
@@ -234,7 +234,7 @@
 
                 <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center;">
                     <span>Total seluruh indikator terpublikasi:</span>
-                    <strong style="color: #002B6A; font-family: 'JetBrains Mono', monospace; font-size: 13px;">{{ number_format($totalIndikator, 0, ',', '.') }} Data</strong>
+                    <strong style="color: #002B6A; font-family: 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 13px;">{{ number_format($totalIndikator, 0, ',', '.') }} Data</strong>
                 </div>
             </div>
         </div>
@@ -285,7 +285,7 @@
                             labels: {
                                 show: true,
                                 name: { show: true, color: '#6B6560', fontSize: '10px', fontWeight: 700, fontFamily: 'Inter', offsetY: 24 },
-                                value: { show: true, color: '#002B6A', fontSize: '32px', fontWeight: 800, fontFamily: 'JetBrains Mono', offsetY: -8 },
+                                value: { show: true, color: '#002B6A', fontSize: '32px', fontWeight: 800, fontFamily: 'Inter', offsetY: -8 },
                                 total: {
                                     show: true,
                                     showAlways: true,

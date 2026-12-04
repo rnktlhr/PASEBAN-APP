@@ -194,7 +194,10 @@
                             <tr style="background: var(--navy-50); border-bottom: 1px solid var(--line);">
                                 <th style="padding: 16px 20px; text-align: left; font-weight: 700; color: var(--navy);">OPD</th>
                                 @foreach($sesiPembinaan as $index => $sesi)
-                                <th style="padding: 16px; text-align: center; font-weight: 700; color: var(--navy); white-space: nowrap;">Sesi {{ $index + 1 }}</th>
+                                <th style="padding: 16px; text-align: center; font-weight: 700; color: var(--navy); min-width: 140px; max-width: 200px; line-height: 1.35;" title="{{ $sesi->judul }}">
+                                    {{ \Illuminate\Support\Str::limit($sesi->judul, 40) }}
+                                    <div style="font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 4px;">{{ $sesi->tanggal?->translatedFormat('d M Y') }}</div>
+                                </th>
                                 @endforeach
                                 <th style="padding: 16px; text-align: center; font-weight: 700; color: var(--navy); width: 90px;">Total</th>
                             </tr>
@@ -238,7 +241,7 @@
                         <div style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 4px; background: var(--navy-50); padding: 12px; border-radius: 8px;">
                             @foreach($sesiPembinaan as $index => $sesi)
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-size: 11px; font-weight: 600; color: var(--navy);">Sesi {{ $index + 1 }}</span>
+                                <span style="font-size: 11px; font-weight: 600; color: var(--navy);">{{ \Illuminate\Support\Str::limit($sesi->judul, 30) }} <span style="font-weight: 500; color: var(--muted);">({{ $sesi->tanggal?->translatedFormat('d M Y') }})</span></span>
                                 @if(isset($rekap['kehadiran'][$sesi->id]) && $rekap['kehadiran'][$sesi->id])
                                     <div style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--orange); background: var(--orange-50);">
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Hadir

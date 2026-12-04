@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ListMetadata extends ListRecords { 
+    use \App\Filament\Resources\Concerns\HasTabKegiatanBappeda;
     protected static string $resource = MetadataResource::class; 
     
     protected function getHeaderActions(): array { 

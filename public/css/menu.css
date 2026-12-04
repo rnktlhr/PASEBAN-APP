@@ -1,0 +1,142 @@
+/*
+ * Gaya halaman menu publik PASEBAN (Pembinaan, Pemantauan, Monitoring Evaluasi,
+ * Kegiatan Pendampingan). Aktif di body.page-menu, selaras dengan beranda.
+ */
+
+.page-menu {
+  --menu-line: #e2e6ec;
+  --menu-hover: #f6f8fb;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+.page-menu .mono {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Label kecil tidak lagi huruf kapital berjarak lebar */
+.page-menu [style*="text-transform: uppercase"] {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.tahun-grafik {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f3f5f8;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- kartu */
+
+.page-menu [style*="box-shadow: var(--shadow-sm)"] {
+  box-shadow: none !important;
+  border-color: var(--menu-line) !important;
+  border-radius: 10px !important;
+  transition: border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
+}
+
+.page-menu div[style*="box-shadow: var(--shadow-sm)"]:hover {
+  border-color: #c5cdd8 !important;
+}
+
+/* Kartu yang dapat diklik: naik sedikit dan garis menjadi navy */
+.page-menu a[style*="box-shadow: var(--shadow-sm)"]:hover,
+.page-menu .card-link:hover {
+  border-color: var(--navy) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 43, 106, .08) !important;
+}
+
+/* ---------------------------------------------------------------- tabel */
+
+.page-menu table tbody tr {
+  transition: background-color .15s var(--ease);
+}
+
+.page-menu table tbody tr:hover {
+  background-color: var(--menu-hover);
+}
+
+/* ---------------------------------------------------------------- tombol & filter */
+
+.page-menu a[href*="export"],
+.page-menu button,
+.page-menu select {
+  transition: background-color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease), color .2s var(--ease);
+}
+
+.page-menu a[href*="export"]:hover,
+.page-menu button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.page-menu select:hover,
+.page-menu input[type="text"]:hover,
+.page-menu input[type="search"]:hover {
+  border-color: #b9c3d0 !important;
+}
+
+.page-menu select:focus,
+.page-menu input:focus {
+  border-color: var(--navy) !important;
+  box-shadow: 0 0 0 3px rgba(0, 43, 106, .12);
+  outline: none;
+}
+
+.page-menu a:focus-visible,
+.page-menu button:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- memuat data (Livewire) */
+
+.sedang-memuat {
+  position: relative;
+}
+
+.sedang-memuat table,
+.sedang-memuat .table-responsive {
+  opacity: .45;
+  transition: opacity .15s var(--ease);
+}
+
+.sedang-memuat::after {
+  content: '';
+  position: absolute;
+  top: 120px;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  border: 3px solid var(--menu-line, #e2e6ec);
+  border-top-color: var(--navy);
+  border-radius: 50%;
+  animation: putar-memuat .7s linear infinite;
+  z-index: 5;
+}
+
+@keyframes putar-memuat {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Hormati pengaturan "kurangi gerakan" di perangkat pengguna */
+@media (prefers-reduced-motion: reduce) {
+  .page-menu *,
+  .page-menu *::before,
+  .page-menu *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+
+  .page-menu .scroll-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

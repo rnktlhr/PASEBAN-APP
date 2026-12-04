@@ -25,7 +25,7 @@
     </div>
 </section>
 
-<section style="padding: 60px 0; background: #f8fafc; min-height: 50vh;">
+<section style="padding: 60px 0; background: var(--bg); min-height: 50vh;">
     <div class="container">
         @if($kegiatanPendampingan->isEmpty())
             <div style="background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 48px 24px; text-align: center; color: var(--muted); box-shadow: var(--shadow-sm);">

@@ -28,10 +28,14 @@ class KegiatanStatistikResource extends Resource
         return $user && ($user->isAdmin() || $user->isKominfo() || $user->isBappeda() || $user->isDinas());
     }
 
+    /**
+     * Admin BPS dan Diskominfo mengelola kegiatan seluruh OPD; Dinas dan Bappeda
+     * mengelola kegiatan milik OPD-nya sendiri. Menghapus hanya Admin BPS.
+     */
     public static function canCreate(): bool
     {
         $user = auth()->user();
-        return $user !== null && ($user->isAdmin() || $user->isDinas());
+        return $user !== null && ($user->isAdmin() || $user->isKominfo() || $user->isBappeda() || $user->isDinas());
     }
 
     public static function canEdit(Model $record): bool
@@ -40,10 +44,16 @@ class KegiatanStatistikResource extends Resource
         if (! $user) {
             return false;
         }
-        if ($user->isAdmin()) {
+        if ($user->isAdmin() || $user->isKominfo()) {
             return true;
         }
-        return $user->isDinas() && (int) $record->id_dinas === (int) $user->id_dinas;
+        return static::hanyaOpdSendiri($user) && (int) $record->id_dinas === (int) $user->id_dinas;
+    }
+
+    /** Dinas dan Bappeda hanya boleh mengisi kegiatan untuk OPD-nya sendiri. */
+    protected static function hanyaOpdSendiri($user): bool
+    {
+        return $user && ($user->isDinas() || $user->isBappeda());
     }
 
     public static function canDelete(Model $record): bool
@@ -63,12 +73,12 @@ class KegiatanStatistikResource extends Resource
                 ->relationship('dinas', 'nama')
                 ->options(function () {
                     $user = auth()->user();
-                    if ($user && $user->isDinas()) {
+                    if (static::hanyaOpdSendiri($user)) {
                         return \App\Models\Dinas::where('id', $user->id_dinas)->pluck('nama', 'id');
                     }
                     return \App\Models\Dinas::orderBy('nama')->pluck('nama', 'id');
                 })
-                ->default(fn () => auth()->user()?->isDinas() ? auth()->user()->id_dinas : null)
+                ->default(fn () => static::hanyaOpdSendiri(auth()->user()) ? auth()->user()->id_dinas : null)
                 ->in(fn (Forms\Components\Select $component): array => array_keys($component->getEnabledOptions()))
                 ->searchable()
                 ->preload()

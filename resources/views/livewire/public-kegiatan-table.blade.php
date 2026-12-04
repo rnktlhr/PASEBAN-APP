@@ -1,4 +1,4 @@
-<div class="container" style="padding: 16px 32px 40px; min-height: calc(100vh - 74px);">
+<div class="container" style="padding: 16px 32px 40px; min-height: calc(100vh - 74px);" wire:loading.class="sedang-memuat">
     <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 24px;">
         <div style="position: relative;" x-data="{ open: false }">
             <button type="button" @click="open = !open"

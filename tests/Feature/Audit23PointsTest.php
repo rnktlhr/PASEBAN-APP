@@ -239,16 +239,21 @@ class Audit23PointsTest extends TestCase
         $this->assertNotNull($defaultTenant);
         $this->assertSame($kominfoDinas->id, $defaultTenant->id);
 
-        $this->assertFalse(KegiatanStatistikResource::canCreate());
-        $this->assertFalse(KegiatanStatistikResource::canEdit($kegiatan));
+        // Revisi UAT: Diskominfo menambah dan mengubah kegiatan seluruh OPD, menghapus khusus Admin BPS.
+        $this->assertTrue(KegiatanStatistikResource::canCreate());
+        $this->assertTrue(KegiatanStatistikResource::canEdit($kegiatan));
         $this->assertFalse(KegiatanStatistikResource::canDelete($kegiatan));
         $this->assertFalse(RomantikResource::canCreate());
         $this->assertFalse(RomantikResource::canDelete($kegiatan->romantik));
         $this->assertFalse(MetadataResource::canCreate());
         $this->assertFalse(MetadataResource::canDelete($kegiatan->romantik->metadata));
 
-        $this->assertTrue(RomantikResource::canEdit($kegiatan->romantik));
-        $this->assertTrue(MetadataResource::canEdit($kegiatan->romantik->metadata));
+        // Halaman Edit khusus Admin BPS; Kominfo mengubah status Dinas dan Kominfo lewat tabel sesuai alur.
+        $this->assertFalse(RomantikResource::canEdit($kegiatan->romantik));
+        $this->assertFalse(MetadataResource::canEdit($kegiatan->romantik->metadata));
+        $this->assertTrue(\App\Support\AlurStatus::pemilikKolom($kominfoUser, $kegiatan->romantik, 'status_kominfo'));
+        $this->assertTrue(\App\Support\AlurStatus::pemilikKolom($kominfoUser, $kegiatan->romantik, 'status_dinas'));
+        $this->assertFalse(\App\Support\AlurStatus::pemilikKolom($kominfoUser, $kegiatan->romantik, 'status_bps'));
     }
 
     public function test_point_18_20_21_22_kegiatan_pendampingan_year_filter_opd_scope_and_materi_jenis(): void

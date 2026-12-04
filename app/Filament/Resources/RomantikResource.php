@@ -3,8 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Enums\StatusBps;
-use App\Enums\StatusDinas;
-use App\Enums\StatusKominfo;
+use App\Filament\Resources\Concerns\HasAlurStatus;
 use App\Filament\Resources\RomantikResource\Pages;
 use App\Models\Romantik;
 use Filament\Forms;
@@ -17,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class RomantikResource extends Resource
 {
+    use HasAlurStatus;
+
     protected static ?string $model = Romantik::class;
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-check';
     protected static ?string $pluralModelLabel = 'Romantik';
@@ -36,16 +37,12 @@ class RomantikResource extends Resource
         return false;
     }
 
+    /**
+     * Halaman Edit khusus Admin BPS untuk data kegiatan/tahun. Status diubah dengan mengklik label status di tabel.
+     */
     public static function canEdit(Model $record): bool
     {
-        $user = auth()->user();
-        if (! $user) {
-            return false;
-        }
-        if ($user->isAdmin() || $user->isKominfo()) {
-            return true;
-        }
-        return $user->isDinas() && (int) $record->kegiatanStatistik?->id_dinas === (int) $user->id_dinas;
+        return auth()->user()?->isAdmin() ?? false;
     }
 
     public static function canDelete(Model $record): bool
@@ -84,18 +81,6 @@ class RomantikResource extends Resource
                 ->numeric()
                 ->required()
                 ->disabled(fn () => ! $user?->isAdmin()),
-            Forms\Components\Select::make('status_dinas')
-                ->options(StatusDinas::options())
-                ->required()
-                ->disabled(fn () => ! ($user?->isAdmin() || $user?->isDinas())),
-            Forms\Components\Select::make('status_kominfo')
-                ->options(StatusKominfo::romantikOptions())
-                ->required()
-                ->disabled(fn () => ! ($user?->isAdmin() || $user?->isKominfo())),
-            Forms\Components\Select::make('status_bps')
-                ->options(StatusBps::options())
-                ->required()
-                ->disabled(fn () => ! $user?->isAdmin()),
         ]);
     }
 
@@ -119,18 +104,9 @@ class RomantikResource extends Resource
                 Tables\Columns\TextColumn::make('tahun')
                     ->alignCenter()
                     ->sortable(),
-                Tables\Columns\SelectColumn::make('status_dinas')
-                    ->options(StatusDinas::options())
-                    ->disabled(fn (?Model $record) => ! (
-                        auth()->user()?->isAdmin()
-                        || (auth()->user()?->isDinas() && (int) $record?->kegiatanStatistik?->id_dinas === (int) auth()->user()?->id_dinas)
-                    )),
-                Tables\Columns\SelectColumn::make('status_kominfo')
-                    ->options(StatusKominfo::romantikOptions())
-                    ->disabled(fn () => ! (auth()->user()?->isAdmin() || auth()->user()?->isKominfo())),
-                Tables\Columns\SelectColumn::make('status_bps')
-                    ->options(StatusBps::options())
-                    ->disabled(fn () => ! auth()->user()?->isAdmin()),
+                static::kolomStatus('status_dinas'),
+                static::kolomStatus('status_kominfo'),
+                static::kolomStatus('status_bps'),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('id_dinas')
