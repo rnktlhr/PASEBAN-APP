@@ -3,9 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Enums\JenisMetadata;
-use App\Enums\StatusBps;
-use App\Enums\StatusDinas;
-use App\Enums\StatusKominfo;
+use App\Filament\Resources\Concerns\HasAlurStatus;
 use App\Filament\Resources\MetadataResource\Pages;
 use App\Models\Metadata;
 use Filament\Forms;
@@ -18,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class MetadataResource extends Resource
 {
+    use HasAlurStatus;
+
     protected static ?string $model = Metadata::class;
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-circle-stack';
     protected static ?string $pluralModelLabel = 'Metadata';
@@ -37,16 +37,12 @@ class MetadataResource extends Resource
         return false;
     }
 
+    /**
+     * Halaman Edit khusus Admin BPS untuk data kegiatan/tahun. Status diubah dengan mengklik label status di tabel.
+     */
     public static function canEdit(Model $record): bool
     {
-        $user = auth()->user();
-        if (! $user) {
-            return false;
-        }
-        if ($user->isAdmin() || $user->isKominfo()) {
-            return true;
-        }
-        return $user->isDinas() && (int) $record->kegiatanStatistik?->id_dinas === (int) $user->id_dinas;
+        return auth()->user()?->isAdmin() ?? false;
     }
 
     public static function canDelete(Model $record): bool
@@ -91,18 +87,6 @@ class MetadataResource extends Resource
                 ->numeric()
                 ->required()
                 ->disabled(fn () => ! $user?->isAdmin()),
-            Forms\Components\Select::make('status_dinas')
-                ->options(StatusDinas::metadataOptions())
-                ->required()
-                ->disabled(fn () => ! ($user?->isAdmin() || $user?->isDinas())),
-            Forms\Components\Select::make('status_kominfo')
-                ->options(StatusKominfo::metadataOptions())
-                ->required()
-                ->disabled(fn () => ! ($user?->isAdmin() || $user?->isKominfo())),
-            Forms\Components\Select::make('status_bps')
-                ->options(StatusBps::options())
-                ->required()
-                ->disabled(fn () => ! $user?->isAdmin()),
         ]);
     }
 
@@ -135,18 +119,9 @@ class MetadataResource extends Resource
                 Tables\Columns\TextColumn::make('tahun')
                     ->alignCenter()
                     ->sortable(),
-                Tables\Columns\SelectColumn::make('status_dinas')
-                    ->options(StatusDinas::metadataOptions())
-                    ->disabled(fn (?Model $record) => ! (
-                        auth()->user()?->isAdmin()
-                        || (auth()->user()?->isDinas() && (int) $record?->kegiatanStatistik?->id_dinas === (int) auth()->user()?->id_dinas)
-                    )),
-                Tables\Columns\SelectColumn::make('status_kominfo')
-                    ->options(StatusKominfo::metadataOptions())
-                    ->disabled(fn () => ! (auth()->user()?->isAdmin() || auth()->user()?->isKominfo())),
-                Tables\Columns\SelectColumn::make('status_bps')
-                    ->options(StatusBps::options())
-                    ->disabled(fn () => ! auth()->user()?->isAdmin()),
+                static::kolomStatus('status_dinas'),
+                static::kolomStatus('status_kominfo'),
+                static::kolomStatus('status_bps'),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('id_dinas')

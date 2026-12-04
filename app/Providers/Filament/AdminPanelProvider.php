@@ -26,11 +26,15 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(\App\Filament\Pages\Auth\Login::class)
             ->authGuard('admin')
             ->authPasswordBroker('users')
             ->darkMode(false)
             ->brandName(fn () => setting('app_nama', 'Paseban') . ' Admin')
+            // Logo + nama PASEBAN + kepanjangan di navbar panel
+            ->brandLogo(fn () => new \Illuminate\Support\HtmlString(view('partials.brand-paseban', ['warna' => 'gelap', 'tinggi' => 40])->render()))
+            ->brandLogoHeight('2.75rem')
+            ->favicon(asset('images/logo-paseban.png'))
             ->maxContentWidth(\Filament\Support\Enums\Width::Full)
             ->colors([
                 'primary' => Color::Orange,
@@ -40,7 +44,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
-                Pages\Dashboard::class,
+                \App\Filament\Pages\Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
@@ -59,6 +63,17 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+            ])
+            // Tombol aksesibilitas yang sama dengan halaman publik
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::BODY_END,
+                fn (): string => view('partials.aksesibilitas')->render(),
+            )
+            ->navigationItems([
+                \Filament\Navigation\NavigationItem::make('Panduan')
+                    ->icon('heroicon-o-question-mark-circle')
+                    ->url(fn (): string => \App\Support\PanduanPeran::url(auth()->user()), shouldOpenInNewTab: true)
+                    ->sort(100),
             ])
             ->navigationGroups([
                 'Master Data',

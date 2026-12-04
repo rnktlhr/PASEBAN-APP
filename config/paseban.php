@@ -19,7 +19,7 @@ return [
     'settings' => [
         // Identitas aplikasi
         'app_nama'          => [env('PASEBAN_APP_NAMA', 'PASEBAN'), 'string', 'aplikasi', 'Nama singkat aplikasi'],
-        'app_kepanjangan'   => [env('PASEBAN_APP_KEPANJANGAN', 'Pemantauan Statistik Sektoral Bantul'), 'string', 'aplikasi', 'Kepanjangan / slogan aplikasi'],
+        'app_kepanjangan'   => [env('PASEBAN_APP_KEPANJANGAN', 'Pemantauan dan Pendampingan Statistik Sektoral Bantul'), 'string', 'aplikasi', 'Kepanjangan / slogan aplikasi'],
         'app_deskripsi'     => [env('PASEBAN_APP_DESKRIPSI', 'Platform terpadu BPS Kabupaten Bantul untuk pemantauan, pembinaan, dan monitoring kegiatan statistik sektoral.'), 'text', 'aplikasi', 'Deskripsi singkat (meta description)'],
 
         // Identitas instansi
@@ -63,6 +63,7 @@ return [
         'default_password' => env('SEED_DEFAULT_PASSWORD'),
         'email_domain' => env('SEED_EMAIL_DOMAIN', 'bpsbantul.com'),
         'kominfo_slug' => env('SEED_KOMINFO_SLUG', 'diskominfo'),
+        'bappeda_slug' => env('SEED_BAPPEDA_SLUG', 'bappeda'),
     ],
 
     /*

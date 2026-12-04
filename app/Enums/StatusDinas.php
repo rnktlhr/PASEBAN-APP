@@ -59,12 +59,14 @@ enum StatusDinas: string implements HasLabel, HasColor
     }
 
     /**
-     * Status values that count as "sudah diajukan" for dashboard queries.
+     * Status yang dihitung "sudah diajukan" di dasbor dan halaman publik: Dinas sudah
+     * pernah mengajukan, termasuk yang sedang dalam perbaikan dari BPS.
      */
     public static function submittedValues(): array
     {
         return [
             self::SUDAH_DIAJUKAN->value,
+            self::BELUM_DIPERBAIKI->value,
             self::SUDAH_DIPERBAIKI->value,
             self::SUDAH_MENYUSUN->value,
         ];

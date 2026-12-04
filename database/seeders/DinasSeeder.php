@@ -176,6 +176,10 @@ class DinasSeeder extends Seeder
             if (str_contains(strtolower($item[0]), 'komunikasi dan informatika')) {
                 $slug = config('paseban.seed.kominfo_slug', 'diskominfo');
             }
+            // Bappeda memakai slug tetap agar akunnya bappeda@domain (satu akun untuk OPD ini)
+            if (str_contains(strtolower($item[0]), 'perencanaan pembangunan daerah')) {
+                $slug = config('paseban.seed.bappeda_slug', 'bappeda');
+            }
             
             Dinas::updateOrCreate(
                 ['instansi_code' => $item[2]],

@@ -1,4 +1,4 @@
-<div class="container" style="padding: 16px 32px 40px; min-height: calc(100vh - 74px);" wire:init="loadInitialData">
+<div class="container" style="padding: 16px 32px 40px; min-height: calc(100vh - 74px);" wire:init="loadInitialData" wire:loading.class="sedang-memuat">
     <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 24px;">
         <select wire:model.live="dinasFilter" class="w-full-mobile styled-select"
             style="padding: 10px 36px 10px 14px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; outline: none; color: var(--ink); background-color: #fff; box-shadow: var(--shadow-sm); max-width: 250px; cursor: pointer;">
@@ -53,7 +53,7 @@
 
         <div style="margin-left: auto; font-size: 13px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px;">
             <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #00B69B;"></span>
-            Total: <span style="font-weight: 800; color: var(--navy); font-family: 'JetBrains Mono', monospace;">{{ number_format($totalFiltered, 0, ',', '.') }}</span> data
+            Total: <span style="font-weight: 800; color: var(--navy); font-family: 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums;">{{ number_format($totalFiltered, 0, ',', '.') }}</span> data
         </div>
     </div>
 

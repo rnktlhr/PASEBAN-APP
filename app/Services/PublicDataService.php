@@ -65,39 +65,20 @@ class PublicDataService
     public function getMetadataSummary(int $tahun): array
     {
         $totalKegiatan = KegiatanStatistik::where('tahun', $tahun)->count();
+        $meta = \App\Support\RekapMetadata::hitung($tahun);
 
-        // Kegiatan
-        $metaKegiatanDone = Metadata::where('tahun', $tahun)->where('jenis', \App\Enums\JenisMetadata::KEGIATAN->value)
-            ->whereIn('status_kominfo', \App\Enums\StatusKominfo::completedValues())->count();
-        $metaKegiatanDraft = Metadata::where('tahun', $tahun)->where('jenis', \App\Enums\JenisMetadata::KEGIATAN->value)
-            ->where('status_kominfo', \App\Enums\StatusKominfo::DRAFT->value)->count();
-        $metaKegiatanBelum = max(0, $totalKegiatan - $metaKegiatanDone - $metaKegiatanDraft);
-
-        // Variabel
-        $metaVariabelDone = Metadata::where('tahun', $tahun)->where('jenis', \App\Enums\JenisMetadata::VARIABEL->value)
-            ->whereIn('status_kominfo', \App\Enums\StatusKominfo::completedValues())->count();
-        $metaVariabelDraft = Metadata::where('tahun', $tahun)->where('jenis', \App\Enums\JenisMetadata::VARIABEL->value)
-            ->where('status_kominfo', \App\Enums\StatusKominfo::DRAFT->value)->count();
-        $metaVariabelBelum = max(0, $totalKegiatan - $metaVariabelDone - $metaVariabelDraft);
-
-        // Indikator
-        $metaIndikatorDone = Metadata::where('tahun', $tahun)->where('jenis', \App\Enums\JenisMetadata::INDIKATOR->value)
-            ->whereIn('status_kominfo', \App\Enums\StatusKominfo::completedValues())->count();
-        $metaIndikatorDraft = Metadata::where('tahun', $tahun)->where('jenis', \App\Enums\JenisMetadata::INDIKATOR->value)
-            ->where('status_kominfo', \App\Enums\StatusKominfo::DRAFT->value)->count();
-        $metaIndikatorBelum = max(0, $totalKegiatan - $metaIndikatorDone - $metaIndikatorDraft);
-
-        $pctKegiatan = $totalKegiatan > 0 ? round(($metaKegiatanDone / $totalKegiatan) * 100) : 0;
-        $pctVariabel = $totalKegiatan > 0 ? round(($metaVariabelDone / $totalKegiatan) * 100) : 0;
-        $pctIndikator = $totalKegiatan > 0 ? round(($metaIndikatorDone / $totalKegiatan) * 100) : 0;
-
-        return compact(
-            'totalKegiatan', 
-            'metaKegiatanDone', 'metaKegiatanDraft', 'metaKegiatanBelum',
-            'metaVariabelDone', 'metaVariabelDraft', 'metaVariabelBelum',
-            'metaIndikatorDone', 'metaIndikatorDraft', 'metaIndikatorBelum',
-            'pctKegiatan', 'pctVariabel', 'pctIndikator'
-        );
+        return [
+            'totalKegiatan' => $totalKegiatan,
+            'metaKegiatanDone' => $meta['kegiatan']['sudah'],
+            'metaKegiatanBelum' => $meta['kegiatan']['belum'],
+            'metaVariabelDone' => $meta['variabel']['sudah'],
+            'metaVariabelBelum' => $meta['variabel']['belum'],
+            'metaIndikatorDone' => $meta['indikator']['sudah'],
+            'metaIndikatorBelum' => $meta['indikator']['belum'],
+            'pctKegiatan' => $meta['kegiatan']['pct'],
+            'pctVariabel' => $meta['variabel']['pct'],
+            'pctIndikator' => $meta['indikator']['pct'],
+        ];
     }
 
     /**

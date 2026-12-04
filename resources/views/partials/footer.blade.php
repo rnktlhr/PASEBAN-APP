@@ -3,7 +3,7 @@
         <div
             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; padding-bottom: 40px;">
             <div>
-                <div style="font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.5px;">{{ setting('app_nama', 'PASEBAN') }}</div>
+                @include('partials.brand-paseban', ['warna' => 'terang', 'tinggi' => 40])
                 <div style="margin-top: 20px; font-size: 13.5px; line-height: 1.65; max-width: 320px;">
                     <div style="font-weight: 700; color: #fff; margin-bottom: 6px;">
                         {{ setting('org_nama') }}</div>
@@ -38,6 +38,9 @@
                     <li><a href="{{ route('kegiatan-pendampingan.index') }}"
                             style="opacity: .78; transition: opacity .15s;" onmouseover="this.style.opacity='1'"
                             onmouseout="this.style.opacity='.78'">Kegiatan Pendampingan</a></li>
+                    <li><a href="{{ route('public.panduan') }}" style="opacity: .78; transition: opacity .15s;"
+                            onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.78'">Panduan &amp;
+                            FAQ</a></li>
                 </ul>
             </div>
             <div>
@@ -50,9 +53,12 @@
             </div>
         </div>
         <div
-            style="border-top: 1px solid rgba(255,255,255,.1); padding: 22px 0; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; flex-wrap: wrap; gap: 12px;">
-            <div style="opacity: .65; letter-spacing: .3px;">
-                Copyright &copy; {{ date('Y') }} {{ setting('org_nama') }} &middot; {{ setting('app_nama', 'PASEBAN') }}
+            style="border-top: 1px solid rgba(255,255,255,.1); padding: 22px 0 88px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                @include('partials.kredit-umy', ['warna' => 'terang'])
+                <div style="opacity: .65; letter-spacing: .3px;">
+                    Copyright &copy; {{ date('Y') }} {{ setting('org_nama') }} &middot; {{ setting('app_nama', 'PASEBAN') }}
+                </div>
             </div>
             <div style="display: flex; gap: 20px; opacity: .78;">
                 <a href="{{ setting('instagram_url', 'https://www.instagram.com/bpsbantul') }}" target="_blank"

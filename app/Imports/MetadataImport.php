@@ -17,8 +17,8 @@ class MetadataImport extends StatusImport
     {
         return [
             'status_dinas' => ['belum_menyusun', 'sudah_menyusun'],
-            'status_kominfo' => ['belum_diajukan', 'draft', 'submit', 'sudah_diperbaiki', 'disetujui'],
-            'status_bps' => ['sedang_diperiksa', 'perlu_perbaikan', 'disetujui'],
+            'status_kominfo' => ['belum_diajukan', 'disetujui', 'draft', 'submit', 'sudah_diperbaiki'],
+            'status_bps' => ['belum_diperiksa', 'sedang_diperiksa', 'perlu_perbaikan', 'disetujui'],
         ];
     }
 

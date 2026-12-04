@@ -8,14 +8,15 @@
     <meta name="description"
         content="@yield('meta_description', setting('app_deskripsi'))">
     <title>@yield('title', setting('app_nama', 'PASEBAN'))</title>
-    <!-- Memaksa browser menghapus cache favicon -->
-    <link rel="icon" href="data:,">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-paseban.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/menu.css') }}?v={{ filemtime(public_path('css/menu.css')) }}">
+    @stack('styles')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
     <script>
@@ -28,7 +29,7 @@
     </script>
 </head>
 
-<body class="page-transition">
+<body class="page-transition @yield('body_class', 'page-menu')">
     @include('partials.navbar')
 
     <main>
@@ -39,7 +40,7 @@
 
     @livewireScripts
     @stack('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/sienna-accessibility/dist/sienna-accessibility.umd.js" defer></script>
+    @include('partials.aksesibilitas')
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const body = document.body;

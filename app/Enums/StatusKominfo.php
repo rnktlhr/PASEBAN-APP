@@ -10,6 +10,7 @@ enum StatusKominfo: string implements HasLabel, HasColor
     case BELUM_DIAJUKAN = 'belum_diajukan';
     case DRAFT = 'draft';
     case SUBMIT = 'submit';
+    case BELUM_DIPERIKSA = 'belum_diperiksa';
     case SEDANG_DIPERIKSA = 'sedang_diperiksa';
     case SUDAH_DIPERBAIKI = 'sudah_diperbaiki';
     case DISETUJUI = 'disetujui';
@@ -20,6 +21,7 @@ enum StatusKominfo: string implements HasLabel, HasColor
             self::BELUM_DIAJUKAN => 'Belum Diajukan',
             self::DRAFT => 'Draft',
             self::SUBMIT => 'Submit',
+            self::BELUM_DIPERIKSA => 'Belum Diperiksa',
             self::SEDANG_DIPERIKSA => 'Sedang Diperiksa',
             self::SUDAH_DIPERBAIKI => 'Sudah Diperbaiki',
             self::DISETUJUI => 'Disetujui',
@@ -34,25 +36,27 @@ enum StatusKominfo: string implements HasLabel, HasColor
     }
 
     /**
-     * Subset untuk Metadata (tanpa sedang_diperiksa).
+     * Subset untuk Metadata, urut sesuai alur: Kominfo menyetujui susunan Dinas,
+     * menyiapkan (Draft), menyerahkan ke BPS (Submit), lalu memperbaiki bila diminta.
      */
     public static function metadataOptions(): array
     {
         return collect([
             self::BELUM_DIAJUKAN,
+            self::DISETUJUI,
             self::DRAFT,
             self::SUBMIT,
             self::SUDAH_DIPERBAIKI,
-            self::DISETUJUI,
         ])->mapWithKeys(fn (self $case) => [$case->value => $case->label()])->toArray();
     }
 
     /**
-     * Subset untuk Romantik (hanya 2 opsi).
+     * Subset untuk Romantik.
      */
     public static function romantikOptions(): array
     {
         return collect([
+            self::BELUM_DIPERIKSA,
             self::SEDANG_DIPERIKSA,
             self::DISETUJUI,
         ])->mapWithKeys(fn (self $case) => [$case->value => $case->label()])->toArray();
@@ -63,6 +67,7 @@ enum StatusKominfo: string implements HasLabel, HasColor
         return match ($this) {
             self::BELUM_DIAJUKAN => 'gray',
             self::DRAFT => 'gray',
+            self::BELUM_DIPERIKSA => 'gray',
             self::SUBMIT => 'info',
             self::SEDANG_DIPERIKSA => 'warning',
             self::SUDAH_DIPERBAIKI => 'warning',
@@ -77,7 +82,7 @@ enum StatusKominfo: string implements HasLabel, HasColor
     {
         return match ($this) {
             self::DISETUJUI, self::SUBMIT, self::SUDAH_DIPERBAIKI => '#002B6A',
-            self::DRAFT => '#94a3b8',
+            self::DRAFT, self::BELUM_DIPERIKSA => '#94a3b8',
             default => '#EB891B',
         };
     }
@@ -89,21 +94,9 @@ enum StatusKominfo: string implements HasLabel, HasColor
     {
         return match ($this) {
             self::DISETUJUI, self::SUBMIT, self::SUDAH_DIPERBAIKI => '#eef2f6',
-            self::DRAFT => 'rgba(148,163,184,.15)',
+            self::DRAFT, self::BELUM_DIPERIKSA => 'rgba(148,163,184,.15)',
             default => 'rgba(235,137,27,.1)',
         };
-    }
-
-    /**
-     * Status values that count as "completed/done" for dashboard progress queries.
-     */
-    public static function completedValues(): array
-    {
-        return [
-            self::SUBMIT->value,
-            self::SUDAH_DIPERBAIKI->value,
-            self::DISETUJUI->value,
-        ];
     }
 
     public function getLabel(): ?string

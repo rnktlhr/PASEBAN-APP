@@ -24,7 +24,33 @@ class MonevResource extends Resource
     protected static ?int $navigationSort = 5;
     protected static bool $isScopedToTenant = false;
 
+    /**
+     * Admin BPS dan Diskominfo mengelola monev; Bappeda hanya melihat.
+     * Menghapus hanya Admin BPS.
+     */
     public static function canAccess(): bool
+    {
+        $user = auth()->user();
+        return $user !== null && ($user->isAdmin() || $user->isKominfo() || $user->isBappeda());
+    }
+
+    public static function canCreate(): bool
+    {
+        $user = auth()->user();
+        return $user !== null && ($user->isAdmin() || $user->isKominfo());
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return static::canCreate();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
+    }
+
+    public static function canDeleteAny(): bool
     {
         return auth()->user()?->isAdmin() ?? false;
     }
@@ -111,8 +137,10 @@ class MonevResource extends Resource
             ->filters([
             ])
             ->actions([
-                \Filament\Actions\EditAction::make(),
-                \Filament\Actions\DeleteAction::make(),
+                \Filament\Actions\EditAction::make()
+                    ->visible(fn (Model $record): bool => static::canEdit($record)),
+                \Filament\Actions\DeleteAction::make()
+                    ->visible(fn (Model $record): bool => static::canDelete($record)),
             ]);
     }
 

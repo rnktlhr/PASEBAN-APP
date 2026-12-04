@@ -44,10 +44,21 @@ class AliranDataTest extends TestCase
      */
     public function test_livewire_component_defaults_to_terbaru(): void
     {
+        // Data Aliran Data berasal dari hasil sinkron portal, sehingga teks waktunya berubah-ubah.
+        // Yang diuji: pemutakhiran paling baru di data tampil di urutan teratas.
+        $path = storage_path('app/aliran_data_all.json');
+        if (! file_exists($path)) {
+            $this->markTestSkipped('Data Aliran Data belum disinkronkan.');
+        }
+        $terbaru = collect(json_decode(file_get_contents($path), true))
+            ->pluck('pemutahiran')
+            ->sortBy(fn ($teks) => parse_relative_time_to_minutes($teks))
+            ->first();
+
         Livewire::test(PublicAliranDataTable::class)
             ->assertSet('sortBy', 'terbaru')
             ->assertSee('Pemutakhiran: Terbaru')
-            ->assertSee('4 jam yang lalu');
+            ->assertSee($terbaru);
     }
 
     /**

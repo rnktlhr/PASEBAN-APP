@@ -2,6 +2,11 @@
 
 @section('title', setting('app_nama', 'PASEBAN'))
 @section('meta_description', setting('app_deskripsi'))
+@section('body_class', 'page-home')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
+@endpush
 
 @section('content')
     @include('partials.home-hero')
@@ -10,10 +15,8 @@
     <section style="min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 60px 0;">
         <div class="container">
             <div class="scroll-reveal" style="margin-bottom: 40px;">
-                <h2 style="margin: 0; font-size: 38px; font-weight: 800; color: var(--navy); letter-spacing: -.8px;">
-                    Ringkasan Kegiatan Statistik</h2>
-                <p style="margin: 12px 0 0; color: var(--muted); font-size: 16px;">Capaian kegiatan statistik sektoral
-                    lintas OPD per tahun {{ $tahun }}.</p>
+                <h2 class="judul-section">Ringkasan Kegiatan Statistik</h2>
+                <p class="subjudul-section">Capaian kegiatan statistik sektoral lintas OPD tahun {{ $tahun }}.</p>
             </div>
             <div class="summary-cards-grid">
                 @php
@@ -27,33 +30,30 @@
                     ];
                 @endphp
                 @foreach($cards as $index => $card)
-                    <a href="{{ $card['url'] }}" class="card-link scroll-reveal" style="--delay: {{ $index * 100 }}ms; padding: 28px; display: flex; flex-direction: column; min-height: 220px;">
+                    <a href="{{ $card['url'] }}" class="kartu-ringkasan scroll-reveal" style="--delay: {{ $index * 80 }}ms;">
                         <div
                             style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
-                            <div
-                                style="width: 52px; height: 52px; border-radius: 12px; background: var(--orange-50); color: var(--orange-600); display: grid; place-items: center;">
-                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            <div class="kartu-ringkasan__ikon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $card['icon'] !!}</svg>
                             </div>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted);">
+                            <svg class="kartu-ringkasan__panah" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                                 <polyline points="12 5 19 12 12 19"></polyline>
                             </svg>
                         </div>
-                        <h3 style="margin: 0 0 auto; font-size: 18px; font-weight: 700; color: var(--navy); line-height: 1.4;">
-                            {{ $card['title'] }}</h3>
+                        <h3>{{ $card['title'] }}</h3>
                         <div style="display: flex; gap: 24px; align-items: flex-end; margin-top: 24px;">
                             <div>
-                                <span class="mono" x-data="countUp({{ $card['value'] }})" x-text="count"
-                                    style="font-size: 36px; font-weight: 800; color: var(--ink); letter-spacing: -.5px; line-height: 1;">0</span>
+                                <span class="kartu-ringkasan__nilai">{{ number_format($card['value'], 0, ',', '.') }}</span>
                                 <span
                                     style="font-size: 14px; color: var(--muted); margin-left: 6px; font-weight: 500;">{{ $card['label'] }}</span>
                             </div>
                             @if($card['sub'])
                                 <div style="padding-bottom: 4px;">
-                                    <span class="mono" x-data="countUp({{ $card['sub']['value'] }})" x-text="count"
-                                        style="font-size: 18px; font-weight: 700; color: var(--muted);">0</span>
+                                    <span class="angka"
+                                        style="font-size: 18px; font-weight: 700; color: var(--muted);">{{ number_format($card['sub']['value'], 0, ',', '.') }}</span>
                                     <span
                                         style="font-size: 13px; color: var(--muted); margin-left: 4px;">{{ $card['sub']['label'] }}</span>
                                 </div>
@@ -69,10 +69,8 @@
     <section style="min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 60px 0;">
         <div class="container">
             <div class="scroll-reveal" style="margin-bottom: 28px;">
-                <h2 style="margin: 0; font-size: 38px; font-weight: 800; color: var(--navy); letter-spacing: -.8px;">
-                    Visualisasi Progress Pemantauan</h2>
-                <p style="margin: 8px 0 0; color: var(--muted); font-size: 14.5px;">Klik diagram untuk melihat rincian per
-                    dinas.</p>
+                <h2 class="judul-section">Visualisasi Progress Pemantauan</h2>
+                <p class="subjudul-section">Klik diagram untuk melihat rincian per dinas.</p>
             </div>
             <div class="scroll-reveal" style="--delay: 100ms;">
                 @include('partials.dashboard-charts')
@@ -82,7 +80,7 @@
 
     {{-- Monitoring & Evaluasi Section --}}
     <section
-        style="padding: 60px 0; background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 100vh; display: flex; flex-direction: column; justify-content: center;">
+        style="padding: 60px 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center;">
         <div class="container scroll-reveal">
             <livewire:monev-calendar :tahun-awal="$tahun" />
         </div>
@@ -92,18 +90,7 @@
     <section style="padding: 80px 0;">
         <div class="container">
             <div
-                style="background: var(--navy); border-radius: 12px; padding: 44px 48px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; align-items: center; position: relative; overflow: hidden;" class="cards-grid">
-                <svg style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: .08;" aria-hidden="true">
-                    <defs>
-                        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-                            <circle cx="2" cy="2" r="1.2" fill="#fff" />
-                        </pattern>
-                    </defs>
-                    <rect width="100%" height="100%" fill="url(#dots)" />
-                </svg>
-                <div
-                    style="position: absolute; right: -60px; top: -60px; width: 280px; height: 280px; background: radial-gradient(circle, rgba(235,137,27,.35), transparent 65%); border-radius: 50%;">
-                </div>
+                style="background: var(--navy); border-radius: 12px; padding: 44px 48px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; align-items: center; position: relative; overflow: hidden;" class="cards-grid blok-pembinaan">
 
                 <div style="position: relative; color: #fff;">
                     <h2 style="margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -.8px; line-height: 1.15;">
@@ -113,7 +100,7 @@
                         Materi dan dokumentasi pembinaan kegiatan statistik sektoral — akses panduan teknis, regulasi, dan
                         modul pelatihan untuk seluruh OPD se-{{ setting('org_wilayah') }}.
                     </p>
-                    <a href="{{ setting('pedoman_url') }}" target="_blank" rel="noopener noreferrer" class="w-full-mobile" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 6px; background: var(--orange); color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 6px 18px rgba(235, 137, 27, 0.3); transition: all 0.2s;">
+                    <a href="{{ setting('pedoman_url') }}" target="_blank" rel="noopener noreferrer" class="w-full-mobile tombol-utama" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 6px; background: var(--orange); color: #fff; font-weight: 700; font-size: 14px; text-decoration: none;">
                         Masuk Modul Pembinaan <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
@@ -125,7 +112,7 @@
 
                 <div style="position: relative; display: flex; justify-content: center;">
                     <div
-                        style="background: #fff; border-radius: 10px; width: 220px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.3); transform: rotate(-3deg);">
+                        style="background: #fff; border-radius: 10px; width: 220px; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,.25);">
                         <div
                             style="width: 40px; height: 40px; border-radius: 8px; background: var(--orange-50); color: var(--orange-600); display: grid; place-items: center; margin-bottom: 12px;">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -137,7 +124,7 @@
                             </svg>
                         </div>
                         <div
-                            style="font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .5px; text-transform: uppercase;">
+                            style="font-size: 12px; color: var(--muted); font-weight: 600;">
                             Tahun {{ $tahun }}</div>
                         <div
                             style="font-size: 14px; font-weight: 700; color: var(--navy); margin-top: 4px; line-height: 1.3;">
@@ -146,9 +133,9 @@
                             style="margin-top: 14px; height: 4px; background: #eef0f4; border-radius: 2px; overflow: hidden;">
                             <div style="width: {{ $pctKehadiran }}%; height: 100%; background: var(--orange);"></div>
                         </div>
-                        <div class="mono"
-                            style="font-size: 10px; color: var(--muted); margin-top: 6px; letter-spacing: .5px;">
-                            {{ $totalKehadiran }} / {{ $maxKehadiran }} kehadiran OPD</div>
+                        <div class="angka"
+                            style="font-size: 12px; color: var(--muted); margin-top: 6px;">
+                            {{ $totalKehadiran }} dari {{ $maxKehadiran }} kehadiran OPD</div>
                     </div>
                 </div>
             </div>
@@ -156,15 +143,19 @@
     </section>
 
     {{-- Kegiatan Pendampingan Section --}}
-    <section style="min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 60px 0; background: #fff; border-top: 1px solid var(--line);">
+    <section style="min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 60px 0;">
         <div class="container">
             <div style="margin-bottom: 28px;">
-                <h2 style="margin: 0; font-size: 38px; font-weight: 800; color: var(--navy); letter-spacing: -.8px;">Kegiatan
-                    Pendampingan</h2>
+                <h2 class="judul-section">Kegiatan Pendampingan</h2>
             </div>
             <style>
                 .berita-slider::-webkit-scrollbar { display: none; }
             </style>
+            @if($kegiatanPendampingan->isEmpty())
+                <div style="padding: 48px 24px; text-align: center; color: var(--muted); background: var(--home-bg); border: 1px dashed var(--home-line); border-radius: 10px;">
+                    Belum ada kegiatan pendampingan yang dipublikasikan.
+                </div>
+            @endif
             <div x-data="{
                     timer: null,
                     start() {
@@ -195,8 +186,8 @@
                 <div x-ref="slider" class="berita-slider" style="display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px; scrollbar-width: none; -ms-overflow-style: none;">
                     @foreach($kegiatanPendampingan as $berita)
                         <div style="flex: 0 0 calc(33.333% - 14px); min-width: 300px; scroll-snap-align: start; display: flex;">
-                            <a href="{{ route('kegiatan-pendampingan.show', $berita) }}" style="width: 100%; text-decoration: none; color: inherit; border-radius: var(--radius); overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='var(--shadow-md)';" onmouseout="this.style.transform='none'; this.style.boxShadow='var(--shadow-sm)';">
-                                <div style="height: 180px; background: linear-gradient(135deg, var(--navy), var(--orange)); position: relative;">
+                            <a href="{{ route('kegiatan-pendampingan.show', $berita) }}" class="kartu-pendampingan">
+                                <div style="height: 180px; background: var(--navy-50); position: relative; overflow: hidden;">
                                     @if($berita->cover_url)
                                         <img src="{{ $berita->cover_url }}" alt="{{ $berita->judul }}" style="width: 100%; height: 100%; object-fit: cover;">
                                     @endif
@@ -204,9 +195,8 @@
                                         {{ ucfirst($berita->kategori) }}</div>
                                 </div>
                                 <div style="padding: 22px; flex: 1; display: flex; flex-direction: column;">
-                                    <div class="mono"
-                                        style="font-size: 11px; color: var(--muted); letter-spacing: .8px; margin-bottom: 10px;">
-                                        {{ $berita->tanggal->format('d M Y') }}</div>
+                                    <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 10px;">
+                                        {{ $berita->tanggal->translatedFormat('d F Y') }}</div>
                                     <h3
                                         style="margin: 0; font-size: 16.5px; line-height: 1.35; font-weight: 700; color: var(--navy); letter-spacing: -.2px;">
                                         {{ $berita->judul }}</h3>

@@ -13,6 +13,7 @@ use App\Models\KehadiranPembinaan;
 use App\Models\Romantik;
 use App\Models\Dinas;
 use App\Models\KegiatanPendampingan;
+use App\Support\RekapMetadata;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -40,23 +41,8 @@ class DashboardService
             ->whereIn('status_dinas', StatusDinas::submittedValues())->count();
         $romantikBelum = $romantikTotal - $romantikDiajukan;
 
-        // Metadata (Gabungan 3 Jenis: Kegiatan, Variabel, Indikator)
-        $metaKegiatanQuery = Metadata::where('tahun', $tahun)->where('jenis', JenisMetadata::KEGIATAN->value);
-        $metaKegiatanDone = (clone $metaKegiatanQuery)->whereIn('status_kominfo', StatusKominfo::completedValues())->count();
-        $metaKegiatanDraft = (clone $metaKegiatanQuery)->where('status_kominfo', StatusKominfo::DRAFT->value)->count();
-
-        $metaVariabelQuery = Metadata::where('tahun', $tahun)->where('jenis', JenisMetadata::VARIABEL->value);
-        $metaVariabelDone = (clone $metaVariabelQuery)->whereIn('status_kominfo', StatusKominfo::completedValues())->count();
-        $metaVariabelDraft = (clone $metaVariabelQuery)->where('status_kominfo', StatusKominfo::DRAFT->value)->count();
-
-        $metaIndikatorQuery = Metadata::where('tahun', $tahun)->where('jenis', JenisMetadata::INDIKATOR->value);
-        $metaIndikatorDone = (clone $metaIndikatorQuery)->whereIn('status_kominfo', StatusKominfo::completedValues())->count();
-        $metaIndikatorDraft = (clone $metaIndikatorQuery)->where('status_kominfo', StatusKominfo::DRAFT->value)->count();
-
-        $metaTotalDone = $metaKegiatanDone + $metaVariabelDone + $metaIndikatorDone;
-        $metaTotalDraft = $metaKegiatanDraft + $metaVariabelDraft + $metaIndikatorDraft;
-        $metaTotalTarget = $totalKegiatan * 3;
-        $metaTotalBelum = max(0, $metaTotalTarget - $metaTotalDone - $metaTotalDraft);
+        // Metadata: satu kegiatan satu jenis metadata, "sudah menyusun" mengikuti status Dinas.
+        $meta = RekapMetadata::hitung($tahun);
 
         // Aliran Data
         $publicDataService = app(\App\Services\PublicDataService::class);
@@ -68,7 +54,7 @@ class DashboardService
 
         // Donut percentages
         $pctRomantik = $totalKegiatan > 0 ? round($romantikDiajukan / $totalKegiatan * 100) : 0;
-        $pctMetadata = $metaTotalTarget > 0 ? round($metaTotalDone / $metaTotalTarget * 100) : 0;
+        $pctMetadata = $meta['semua']['pct'];
         $pctAliran = $aliranTotal > 0 ? round($aliranTayang / $aliranTotal * 100) : 0;
 
         // Tingkat Respon
@@ -81,13 +67,15 @@ class DashboardService
             'tingkatRespon' => $tingkatRespon,
             'romantikDiajukan' => $romantikDiajukan,
             'romantikBelum' => $romantikBelum,
-            'metaKegiatanDone' => $metaTotalDone,
-            'metaKegiatanDraft' => $metaTotalDraft,
-            'metaKegiatanTotal' => $metaTotalTarget,
-            'metaVariabelDone' => $metaVariabelDone,
-            'metaVariabelTotal' => $totalKegiatan,
-            'metaIndikatorDone' => $metaIndikatorDone,
-            'metaIndikatorTotal' => $totalKegiatan,
+            'metaKegiatanDone' => $meta['kegiatan']['sudah'],
+            'metaKegiatanTotal' => $meta['kegiatan']['total'],
+            'metaVariabelDone' => $meta['variabel']['sudah'],
+            'metaVariabelTotal' => $meta['variabel']['total'],
+            'metaIndikatorDone' => $meta['indikator']['sudah'],
+            'metaIndikatorTotal' => $meta['indikator']['total'],
+            'metaSudah' => $meta['semua']['sudah'],
+            'metaBelum' => $meta['semua']['belum'],
+            'metaTotal' => $meta['semua']['total'],
             'aliranTayang' => $aliranTayang,
             'aliranBelum' => $aliranBelum,
             'aliranTotal' => $aliranTotal,
@@ -142,7 +130,7 @@ class DashboardService
 
         return [
             'heroMonthlyRomantik' => $getMonthly(Romantik::whereIn('status_dinas', StatusDinas::submittedValues())),
-            'heroMonthlyMetadata' => $getMonthly(Metadata::where('jenis', JenisMetadata::KEGIATAN->value)->whereIn('status_kominfo', StatusKominfo::completedValues())),
+            'heroMonthlyMetadata' => $getMonthly(RekapMetadata::sudahMenyusun(Metadata::query())),
             'heroMonthlyAliran' => collect(),
         ];
     }

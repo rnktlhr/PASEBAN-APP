@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ListRomantik extends ListRecords { 
+    use \App\Filament\Resources\Concerns\HasTabKegiatanBappeda;
     protected static string $resource = RomantikResource::class; 
     
     protected function getHeaderActions(): array { 

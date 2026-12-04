@@ -96,7 +96,7 @@
         <div style="background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                 <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--navy);">Jenis Kegiatan</h3>
-                <span class="mono" style="font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .5px;">TAHUN {{ $tahun }}</span>
+                <span class="tahun-grafik">Tahun {{ $tahun }}</span>
             </div>
 
             <div style="flex: 1; display: flex; justify-content: center; align-items: center; width: 100%; min-height: 200px;">
@@ -163,7 +163,7 @@
                             value: {
                                 show: true,
                                 fontSize: '28px',
-                                fontFamily: 'JetBrains Mono',
+                                fontFamily: 'Inter',
                                 fontWeight: 800,
                                 color: '#002B6A',
                                 offsetY: -10

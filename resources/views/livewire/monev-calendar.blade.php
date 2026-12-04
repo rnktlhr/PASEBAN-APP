@@ -1,4 +1,4 @@
-<div>
+<div wire:loading.class="sedang-memuat">
     {{-- Header --}}
     <div
         style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 28px; flex-wrap: wrap;">

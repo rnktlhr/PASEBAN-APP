@@ -13,18 +13,30 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StatsOverviewWidget extends BaseWidget
 {
+    // Bappeda memakai RekapPemantauanWidget yang lebih lengkap.
+    public static function canView(): bool
+    {
+        return ! (auth()->user()?->isBappeda() ?? false);
+    }
+
     protected function getStats(): array
     {
         $tahun = (int) (KegiatanStatistik::max('tahun') ?? date('Y'));
 
-        $totalKegiatan = KegiatanStatistik::where('tahun', $tahun)->count();
-        $romantikDisetujui = Romantik::where('tahun', $tahun)->where('status_bps', StatusBps::DISETUJUI)->count();
-        $metadataSelesai = Metadata::where('tahun', $tahun)->where('status_bps', StatusBps::DISETUJUI)->count();
+        // Dinas hanya melihat angka OPD-nya sendiri; peran lain melihat seluruh OPD.
+        $user = auth()->user();
+        $idDinas = $user?->isDinas() ? $user->id_dinas : null;
+        $milik = fn ($q) => $idDinas ? $q->whereHas('kegiatanStatistik', fn ($k) => $k->where('id_dinas', $idDinas)) : $q;
+
+        $totalKegiatan = KegiatanStatistik::where('tahun', $tahun)->when($idDinas, fn ($q) => $q->where('id_dinas', $idDinas))->count();
+        $romantikDisetujui = $milik(Romantik::where('tahun', $tahun))->where('status_bps', StatusBps::DISETUJUI)->count();
+        $totalMetadata = $milik(Metadata::where('tahun', $tahun))->count();
+        $metadataSelesai = $milik(Metadata::where('tahun', $tahun))->where('status_bps', StatusBps::DISETUJUI)->count();
         $aliranSummary = app(\App\Services\PublicDataService::class)->getAliranDataSummary($tahun);
         $aliranTayang = $aliranSummary['sudahTayang'] ?? 0;
         $aliranTotal = $aliranSummary['totalData'] ?? 0;
-        $monevTepat = Monev::where('tahun', $tahun)->where('status', StatusMonev::TEPAT_WAKTU)->count();
-        $monevTerlambat = Monev::where('tahun', $tahun)->where('status', StatusMonev::TERLAMBAT)->count();
+        $monevTepat = $milik(Monev::where('tahun', $tahun))->where('status', StatusMonev::TEPAT_WAKTU)->count();
+        $monevTerlambat = $milik(Monev::where('tahun', $tahun))->where('status', StatusMonev::TERLAMBAT)->count();
 
         return [
             Stat::make('Kegiatan Statistik ' . $tahun, $totalKegiatan)
@@ -34,8 +46,8 @@ class StatsOverviewWidget extends BaseWidget
             Stat::make('Romantik Disetujui', $romantikDisetujui . ' / ' . $totalKegiatan)
                 ->description(($totalKegiatan > 0 ? round($romantikDisetujui / $totalKegiatan * 100) : 0) . '% disetujui BPS')
                 ->color('success'),
-            Stat::make('Metadata Disetujui', $metadataSelesai)
-                ->description('Dari 3 jenis × ' . $totalKegiatan . ' kegiatan')
+            Stat::make('Metadata Disetujui', $metadataSelesai . ' / ' . $totalMetadata)
+                ->description('Disetujui BPS')
                 ->color('warning'),
             Stat::make('Aliran Data Tayang', $aliranTayang . ' / ' . $aliranTotal)
                 ->description('Di Sedata Sebantul')

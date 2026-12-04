@@ -15,8 +15,9 @@
 
     <div class="container" style="height: 74px; display: flex; align-items: center; gap: 32px;"
         x-data="{ mobileOpen: false }">
-        <a href="{{ url('/') }}"
-            style="font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.5px; text-decoration: none;">{{ setting('app_nama', 'PASEBAN') }}</a>
+        <a href="{{ url('/') }}" style="display: inline-flex; align-items: center; text-decoration: none; flex-shrink: 0;">
+            @include('partials.brand-paseban', ['warna' => 'terang', 'tinggi' => 40])
+        </a>
 
         {{-- Mobile hamburger button --}}
         <button class="mobile-menu-btn" @click="mobileOpen = !mobileOpen"
@@ -63,6 +64,8 @@
             </div>
             <a href="{{ route('public.monev') }}"
                 class="navbar-link {{ request()->routeIs('public.monev') ? 'active' : '' }}">Monitoring Evaluasi</a>
+            <a href="{{ route('public.panduan') }}"
+                class="navbar-link {{ request()->routeIs('public.panduan') ? 'active' : '' }}">Panduan</a>
         </nav>
     </div>
 </header>
